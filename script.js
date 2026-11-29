@@ -10,7 +10,7 @@
 ===================================================== */
 
 const TMET_CONFIG = {
-    whatsappNumber: "",
+    whatsappNumber: "+233 598 623 394",
     currency: "GHS",
     country: "GH"
 };
