@@ -46,7 +46,7 @@ const products = [
             Bang & Olufsen sound 
             and HD webcam."
 
-    }
+    };
     /*=========Dell Precision 5560=======*/
      {
 
