@@ -47,6 +47,36 @@ const products = [
             and HD webcam."
 
     }
+    /*=========Dell Precision 5560===
+     {
+
+        id: "TMET-LAP-002",
+
+        name: "Dell Precision 5560 (11th Gen)",
+
+        category: "computers",
+
+        price: 9500,
+
+        image: "images/dell-precision-5560.jpg",
+
+        description:
+
+            "Intel Core i7 11th Generation, 32GB DDR4 RAM, " +
+
+            "512GB SSD, 15.6-inch FHD display, NVIDIA RTX " +
+
+            "A2000 4GB graphics, Intel UHD Graphics, " +
+
+            "Windows 11 Home, backlit keyboard, Wi-Fi 6, " +
+
+            "Bluetooth, facial recognition, fingerprint " +
+
+            "reader and Bang & Olufsen audio. " +
+
+            "Condition: 99.99% clean."
+
+    }
 ];
 
 
