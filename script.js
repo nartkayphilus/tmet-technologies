@@ -22,7 +22,28 @@ const TMET_CONFIG = {
 
 // Products will be added here when we prepare the catalogue.
 
-const products = [];
+const products = [ {
+
+        id: "TMET-LAP-001",
+
+        name: "HP EliteBook 840 G7",
+
+        category: "computers",
+
+        price: 5340.60,
+
+        image: "",
+
+        description:
+
+            "Intel Core i5 10th Generation, 16GB RAM, " +
+
+            "256GB SSD, fingerprint sensor, Wi-Fi 6, " +
+
+            "Bluetooth, Bang & Olufsen sound and HD webcam."
+
+    }
+];
 
 
 /* =====================================================
