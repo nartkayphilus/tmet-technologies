@@ -29,7 +29,7 @@ const products = [
 
         name: "HP EliteBook 840 G7",
 
-        category: "computers",
+        category: "Laptops",
 
         price: 5340.60,
 
