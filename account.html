@@ -8,83 +8,93 @@
     <title>My Account | TMET Technologies</title>
 
     <meta name="description" content="Access your TMET Technologies customer account, manage your profile and view your shopping activities.">
+    <meta name="keywords" content="TMET Technologies, customer account, sign in, register, Ghana online store">
+    <meta name="author" content="TMET Technologies">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#071B3A">
 
-    <meta name="theme-color" content="#071a35">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="My Account | TMET Technologies">
+    <meta property="og:description" content="Access your TMET Technologies customer account, manage your profile and view your shopping activities.">
+    <meta property="og:url" content="https://nartkayphilus.github.io/tmet-technologies/account.html">
 
+    <link rel="canonical" href="https://nartkayphilus.github.io/tmet-technologies/account.html">
     <link rel="stylesheet" href="style.css">
+
     <script src="script.js" defer></script>
 </head>
 
 <body>
 
-    <!-- ANNOUNCEMENT BAR -->
-    <div class="announcement-bar">
-        <p>Welcome to TMET Technologies. Your trusted technology store.</p>
-    </div>
-
+    <a href="#main-content" class="skip-link">
+        Skip to main content
+    </a>
 
     <!-- HEADER -->
+
     <header class="site-header">
+        <div class="container header-container">
 
-        <div class="header-container">
+            <a href="index.html" class="brand" aria-label="TMET Technologies Home">
+                <span class="brand-symbol">T</span>
 
-            <a href="index.html" class="brand">
-                <span class="brand-name">TMET</span>
-                <span class="brand-tagline">TECHNOLOGIES</span>
+                <span class="brand-name">
+                    TMET
+                    <small>TECHNOLOGIES</small>
+                </span>
             </a>
 
             <button
                 class="menu-toggle"
                 id="menu-toggle"
+                type="button"
                 aria-label="Open navigation menu"
                 aria-expanded="false"
-            >
+                aria-controls="main-navigation">
+
                 <span></span>
                 <span></span>
                 <span></span>
             </button>
 
             <nav class="main-navigation" id="main-navigation">
-
                 <a href="index.html">Home</a>
                 <a href="products.html">Products</a>
                 <a href="categories.html">Categories</a>
-
-                <a href="account.html" class="active" aria-current="page">
-                    Account
-                </a>
-
+                <a href="account.html" class="active" aria-current="page">Account</a>
                 <a href="wallet.html">Wallet</a>
-
             </nav>
 
             <div class="header-actions">
 
-                <a href="products.html" class="search-focus-button">
+                <a href="products.html" class="header-search-button" id="search-focus-button" aria-label="Search products">
+                    <span aria-hidden="true">⌕</span>
                     Search
                 </a>
 
                 <a href="cart.html" class="cart-button">
-                    Cart
-                    <span id="cart-count">0</span>
+                    <span>My Cart</span>
+                    <span class="cart-count" id="cart-count">0</span>
                 </a>
 
             </div>
 
         </div>
-
     </header>
 
 
     <!-- MAIN CONTENT -->
-    <main>
+
+    <main id="main-content">
+
 
         <!-- ACCOUNT INTRODUCTION -->
+
         <section class="page-hero">
 
             <div class="container">
 
-                <p class="section-label">CUSTOMER ACCOUNT</p>
+                <span class="eyebrow">CUSTOMER ACCOUNT</span>
 
                 <h1>Welcome to Your Account</h1>
 
@@ -99,6 +109,7 @@
 
 
         <!-- ACCOUNT SECTION -->
+
         <section class="account-section">
 
             <div class="container">
@@ -109,18 +120,14 @@
                     <!-- SIGN IN -->
                     <div class="account-card">
 
-                        <div class="account-card-heading">
+                        <span class="eyebrow">EXISTING CUSTOMERS</span>
 
-                            <p class="section-label">EXISTING CUSTOMERS</p>
+                        <h2>Sign In</h2>
 
-                            <h2>Sign In</h2>
-
-                            <p>
-                                Already have an account?
-                                Enter your details below.
-                            </p>
-
-                        </div>
+                        <p>
+                            Already have an account?
+                            Enter your details below.
+                        </p>
 
 
                         <form id="login-form">
@@ -137,8 +144,7 @@
                                     name="email"
                                     placeholder="Enter your email address"
                                     autocomplete="email"
-                                    required
-                                >
+                                    required>
 
                             </div>
 
@@ -155,8 +161,7 @@
                                     name="password"
                                     placeholder="Enter your password"
                                     autocomplete="current-password"
-                                    required
-                                >
+                                    required>
 
                             </div>
 
@@ -165,10 +170,7 @@
 
                                 <label class="remember-option">
 
-                                    <input
-                                        type="checkbox"
-                                        name="remember"
-                                    >
+                                    <input type="checkbox" name="remember">
 
                                     Remember me
 
@@ -181,17 +183,14 @@
                             </div>
 
 
-                            <button
-                                type="submit"
-                                class="primary-button"
-                            >
+                            <button type="submit" class="button button-primary">
                                 Sign In
                             </button>
 
-                            <p class="account-form-note">
+                            <small>
                                 Account sign-in will be activated
                                 after secure backend integration.
-                            </p>
+                            </small>
 
                         </form>
 
@@ -201,18 +200,14 @@
                     <!-- REGISTRATION -->
                     <div class="account-card">
 
-                        <div class="account-card-heading">
+                        <span class="eyebrow">NEW CUSTOMERS</span>
 
-                            <p class="section-label">NEW CUSTOMERS</p>
+                        <h2>Create an Account</h2>
 
-                            <h2>Create an Account</h2>
-
-                            <p>
-                                Join TMET Technologies and create
-                                your customer profile.
-                            </p>
-
-                        </div>
+                        <p>
+                            Join TMET Technologies and create
+                            your customer profile.
+                        </p>
 
 
                         <form id="register-form">
@@ -229,8 +224,7 @@
                                     name="full-name"
                                     placeholder="Enter your full name"
                                     autocomplete="name"
-                                    required
-                                >
+                                    required>
 
                             </div>
 
@@ -247,8 +241,7 @@
                                     name="email"
                                     placeholder="Enter your email address"
                                     autocomplete="email"
-                                    required
-                                >
+                                    required>
 
                             </div>
 
@@ -265,8 +258,7 @@
                                     name="phone"
                                     placeholder="Enter your phone number"
                                     autocomplete="tel"
-                                    required
-                                >
+                                    required>
 
                             </div>
 
@@ -284,8 +276,7 @@
                                     placeholder="Create a password"
                                     autocomplete="new-password"
                                     minlength="8"
-                                    required
-                                >
+                                    required>
 
                             </div>
 
@@ -303,8 +294,7 @@
                                     placeholder="Confirm your password"
                                     autocomplete="new-password"
                                     minlength="8"
-                                    required
-                                >
+                                    required>
 
                             </div>
 
@@ -315,16 +305,8 @@
                                     Country
                                 </label>
 
-                                <select
-                                    id="register-country"
-                                    name="country"
-                                    required
-                                >
-
-                                    <option value="GH" selected>
-                                        Ghana
-                                    </option>
-
+                                <select id="register-country" name="country" required>
+                                    <option value="GH" selected>Ghana</option>
                                 </select>
 
                             </div>
@@ -332,11 +314,7 @@
 
                             <label class="terms-option">
 
-                                <input
-                                    type="checkbox"
-                                    name="terms"
-                                    required
-                                >
+                                <input type="checkbox" name="terms" required>
 
                                 I agree to the terms and conditions
                                 of TMET Technologies.
@@ -344,17 +322,14 @@
                             </label>
 
 
-                            <button
-                                type="submit"
-                                class="primary-button"
-                            >
+                            <button type="submit" class="button button-primary">
                                 Create Account
                             </button>
 
-                            <p class="account-form-note">
+                            <small>
                                 Customer registration will be activated
                                 after secure backend integration.
-                            </p>
+                            </small>
 
                         </form>
 
@@ -368,15 +343,19 @@
 
 
         <!-- CUSTOMER ACCOUNT FEATURES -->
-        <section class="account-benefits">
+
+        <section class="section-padding">
 
             <div class="container">
 
                 <div class="section-heading">
 
-                    <p class="section-label">CUSTOMER EXPERIENCE</p>
+                    <span class="eyebrow">CUSTOMER EXPERIENCE</span>
 
-                    <h2>Your Account, Your Shopping Experience</h2>
+                    <h2>
+                        Your Account,
+                        <span>Your Shopping Experience.</span>
+                    </h2>
 
                     <p>
                         Your future TMET customer account will bring
@@ -386,61 +365,45 @@
                 </div>
 
 
-                <div class="account-benefits-grid">
+                <div class="account-benefits">
 
-                    <div class="account-benefit-card">
-
-                        <div class="account-benefit-icon">👤</div>
-
+                    <div class="benefit-card">
+                        <div class="card-icon" aria-hidden="true">👤</div>
                         <h3>Personal Profile</h3>
-
                         <p>
                             Manage your personal information
                             and account details.
                         </p>
-
                     </div>
 
 
-                    <div class="account-benefit-card">
-
-                        <div class="account-benefit-icon">📦</div>
-
+                    <div class="benefit-card">
+                        <div class="card-icon" aria-hidden="true">📦</div>
                         <h3>Order History</h3>
-
                         <p>
                             View your purchases and follow
                             your order history.
                         </p>
-
                     </div>
 
 
-                    <div class="account-benefit-card">
-
-                        <div class="account-benefit-icon">💳</div>
-
+                    <div class="benefit-card">
+                        <div class="card-icon" aria-hidden="true">💳</div>
                         <h3>Customer Wallet</h3>
-
                         <p>
                             Use your available wallet balance
                             to purchase products from TMET.
                         </p>
-
                     </div>
 
 
-                    <div class="account-benefit-card">
-
-                        <div class="account-benefit-icon">🚚</div>
-
+                    <div class="benefit-card">
+                        <div class="card-icon" aria-hidden="true">🚚</div>
                         <h3>Delivery Details</h3>
-
                         <p>
                             Manage your delivery information
                             and follow your orders.
                         </p>
-
                     </div>
 
                 </div>
@@ -451,21 +414,27 @@
 
 
         <!-- CUSTOMER SUPPORT -->
-        <section class="shopping-support">
+
+        <section class="contact-section section-padding">
 
             <div class="container">
 
-                <div class="support-content">
+                <div class="delivery-notice">
 
-                    <h2>Need Assistance?</h2>
+                    <span class="eyebrow">WE'RE HERE TO HELP</span>
+
+                    <h2>
+                        Need
+                        <span>Assistance?</span>
+                    </h2>
 
                     <p>
                         Contact our customer support team
                         if you need help with your account.
                     </p>
 
-                    <a href="contact.html" class="primary-button">
-                        Contact Support
+                    <a href="contact.html" class="button button-primary">
+                        Contact Support →
                     </a>
 
                 </div>
@@ -477,59 +446,112 @@
     </main>
 
 
+    <!-- FIXED BOTTOM NAVIGATION -->
+    <!-- IMPORTANT: Keep this navigation on every website page. -->
+
+    <nav class="bottom-navigation" aria-label="Main navigation">
+
+        <a href="index.html" class="bottom-nav-item">
+            <span class="bottom-nav-icon" aria-hidden="true">⌂</span>
+            <span>Home</span>
+        </a>
+
+        <a href="products.html" class="bottom-nav-item">
+            <span class="bottom-nav-icon" aria-hidden="true">▣</span>
+            <span>Products</span>
+        </a>
+
+        <a href="categories.html" class="bottom-nav-item">
+            <span class="bottom-nav-icon" aria-hidden="true">▦</span>
+            <span>Categories</span>
+        </a>
+
+        <a href="account.html" class="bottom-nav-item active" aria-current="page">
+            <span class="bottom-nav-icon" aria-hidden="true">♙</span>
+            <span>Account</span>
+        </a>
+
+        <a href="wallet.html" class="bottom-nav-item">
+            <span class="bottom-nav-icon" aria-hidden="true">₵</span>
+            <span>Wallet</span>
+        </a>
+
+    </nav>
+
+
     <!-- FOOTER -->
+
     <footer class="site-footer">
 
-        <div class="container">
+        <div class="container footer-container">
 
-            <div class="footer-content">
+            <div class="footer-brand">
 
-                <div class="footer-brand">
+                <a href="index.html" class="brand">
+                    <span class="brand-symbol">T</span>
 
-                    <a href="index.html" class="brand">
-                        <span class="brand-name">TMET</span>
-                        <span class="brand-tagline">TECHNOLOGIES</span>
-                    </a>
+                    <span class="brand-name">
+                        TMET
+                        <small>TECHNOLOGIES</small>
+                    </span>
+                </a>
 
-                    <p>
-                        Your trusted destination for technology products,
-                        ICT equipment and accessories.
-                    </p>
-
-                </div>
-
-
-                <div class="footer-links">
-
-                    <h3>Quick Links</h3>
-
-                    <a href="index.html">Home</a>
-                    <a href="products.html">Products</a>
-                    <a href="categories.html">Categories</a>
-                    <a href="account.html">My Account</a>
-                    <a href="wallet.html">My Wallet</a>
-
-                </div>
-
-
-                <div class="footer-links">
-
-                    <h3>Customer Services</h3>
-
-                    <a href="cart.html">Shopping Cart</a>
-                    <a href="checkout.html">Checkout</a>
-                    <a href="contact.html">Contact Us</a>
-
-                </div>
+                <p>
+                    Your online destination for computers,
+                    phones, accessories, ICT equipment,
+                    books and more.
+                </p>
 
             </div>
 
 
-            <div class="footer-bottom">
+            <div class="footer-links">
+
+                <h3>Explore</h3>
+
+                <a href="index.html">Home</a>
+                <a href="products.html">Products</a>
+                <a href="categories.html">Categories</a>
+                <a href="cart.html">Shopping Cart</a>
+
+            </div>
+
+
+            <div class="footer-links">
+
+                <h3>Customer Services</h3>
+
+                <a href="account.html">My Account</a>
+                <a href="wallet.html">Shopping Wallet</a>
+                <a href="checkout.html">Checkout</a>
+                <a href="contact.html">Contact Us</a>
+
+            </div>
+
+
+            <div class="footer-links">
+
+                <h3>Business</h3>
+
+                <a href="products.html">Our Store</a>
+                <a href="contact.html">Business Enquiries</a>
+
+            </div>
+
+        </div>
+
+
+        <div class="footer-bottom">
+
+            <div class="container">
 
                 <p>
-                    &copy; <span id="current-year"></span>
+                    © <span id="current-year">2026</span>
                     TMET Technologies. All rights reserved.
+                </p>
+
+                <p>
+                    Technology. Products. Possibilities.
                 </p>
 
             </div>
@@ -537,41 +559,6 @@
         </div>
 
     </footer>
-
-
-    <!-- FIXED BOTTOM NAVIGATION -->
-    <nav class="bottom-navigation" aria-label="Main navigation">
-
-        <a href="index.html" class="bottom-nav-item">
-            <span class="bottom-nav-icon">⌂</span>
-            <span>Home</span>
-        </a>
-
-        <a href="products.html" class="bottom-nav-item">
-            <span class="bottom-nav-icon">▦</span>
-            <span>Products</span>
-        </a>
-
-        <a href="categories.html" class="bottom-nav-item">
-            <span class="bottom-nav-icon">☷</span>
-            <span>Categories</span>
-        </a>
-
-        <a
-            href="account.html"
-            class="bottom-nav-item active"
-            aria-current="page"
-        >
-            <span class="bottom-nav-icon">♙</span>
-            <span>Account</span>
-        </a>
-
-        <a href="wallet.html" class="bottom-nav-item">
-            <span class="bottom-nav-icon">▣</span>
-            <span>Wallet</span>
-        </a>
-
-    </nav>
 
 </body>
 </html>
