@@ -23,58 +23,341 @@ const TMET_CONFIG = {
 // Products will be added here when we prepare the catalogue.
 
 const products = [ 
-    {
+    
+// ============================================
+// TMET TECHNOLOGIES
+// TEMPORARY PRODUCT CATALOGUE
+// 500 SAMPLE PRODUCTS
+// Prices are placeholders for later editing
+// ============================================
 
-        id: "TMET-LAP-001",
+const products = (() => {
 
-        name: "HP EliteBook 840 G7",
+    const catalogue = [];
 
-        category: "computers",
+    // Representative product images
+    // These are not exact photos of every model
 
-        price: 5340.60,
+    const images = {
+        computers: [
+            "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&w=900&q=80"
+        ],
 
-        image: "F05B254F-32C1-44AF-9208-F24FB4A6DADA.jpeg",
+        phones: [
+            "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1512499617640-c74ae3a79d37?auto=format&fit=crop&w=900&q=80"
+        ],
 
-        description:
+        accessories: [
+            "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=900&q=80"
+        ],
 
-            "Intel Core i5 10th Generation
-            16GB RAM"
-            "256GB SSD, 
-            fingerprint sensor, 
-            Wi-Fi 6, " +
-            "Bluetooth, 
-            Bang & Olufsen sound 
-            and HD webcam."
+        "ict-equipment": [
+            "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1585362028211-dee1aba5fdd3?auto=format&fit=crop&w=900&q=80"
+        ],
 
+        books: [
+            "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=900&q=80"
+        ]
+    };
+
+
+    // Creates a temporary selling price.
+    // The estimated cost is NOT saved in the product object.
+    // Only the final placeholder selling price is displayed.
+
+    function makePrice(base, range, seed) {
+
+        const estimatedCost =
+            base + ((seed * 137) % range);
+
+        const sellingPrice =
+            estimatedCost * 1.10;
+
+        return Math.round(sellingPrice / 10) * 10;
     }
-    /*=========Dell Precision 5560=======*/
-     { id: "TMET-LAP-002",
 
-        name: "Dell Precision 5560 (11th Gen)",
 
-        category: "computers",
+    // Add a product to the catalogue
 
-        price: 9500.00,
+    function addProduct(
+        id,
+        name,
+        category,
+        price,
+        image,
+        description
+    ) {
 
-        image: "images/dell-precision-5560.jpg",
-
-        description:
-
-            "Intel Core i7 11th Generation, 32GB DDR4 RAM, " +
-
-            "512GB SSD, 15.6-inch FHD display, NVIDIA RTX " +
-
-            "A2000 4GB graphics, Intel UHD Graphics, " +
-
-            "Windows 11 Home, backlit keyboard, Wi-Fi 6, " +
-
-            "Bluetooth, facial recognition, fingerprint " +
-
-            "reader and Bang & Olufsen audio. " +
-
-            "Condition: 99.99% clean."
-
+        catalogue.push({
+            id: id,
+            name: name,
+            category: category,
+            price: price,
+            image: image,
+            description: description
+        });
     }
+
+
+    // ============================================
+    // 1. COMPUTERS AND LAPTOPS - 100 PRODUCTS
+    // ============================================
+
+    const computerSeries = [
+        "ProBook",
+        "EliteBook",
+        "Latitude",
+        "ThinkPad",
+        "IdeaPad",
+        "Aspire",
+        "VivoBook",
+        "ZenBook",
+        "Pavilion",
+        "Inspiron"
+    ];
+
+    const computerBrands = [
+        "HP",
+        "Dell",
+        "Lenovo",
+        "Acer",
+        "ASUS",
+        "MSI",
+        "Samsung",
+        "Apple",
+        "Microsoft",
+        "Toshiba"
+    ];
+
+    for (let i = 0; i < 10; i++) {
+
+        for (let j = 0; j < 10; j++) {
+
+            const number = i * 10 + j + 1;
+
+            const name =
+                computerBrands[i] + " " +
+                computerSeries[j] +
+                " Series " +
+                String(j + 1).padStart(2, "0");
+
+            const description =
+                "Temporary computer listing. " +
+                "Possible configuration includes " +
+                "an Intel or AMD processor, " +
+                "8GB to 16GB RAM and SSD storage. " +
+                "Confirm the exact model and specifications " +
+                "before accepting an order.";
+
+            addProduct(
+                "TMET-COM-" + String(number).padStart(3, "0"),
+                name,
+                "computers",
+                makePrice(2500, 13500, number),
+                images.computers[number % 2],
+                description
+            );
+        }
+    }
+
+
+    // ============================================
+    // 2. PHONES - 100 PRODUCTS
+    // ============================================
+
+    const phoneSeries = [
+        "Samsung Galaxy A",
+        "Samsung Galaxy S",
+        "Apple iPhone",
+        "Xiaomi Redmi Note",
+        "Xiaomi Poco",
+        "Tecno Spark",
+        "Tecno Camon",
+        "Infinix Hot",
+        "Infinix Note",
+        "Google Pixel"
+    ];
+
+    for (let i = 0; i < 10; i++) {
+
+        for (let j = 0; j < 10; j++) {
+
+            const number = i * 10 + j + 1;
+
+            const name =
+                phoneSeries[i] +
+                " Model " +
+                String(j + 1).padStart(2, "0");
+
+            const description =
+                "Temporary smartphone listing. " +
+                "Possible features include a touchscreen, " +
+                "camera, rechargeable battery, " +
+                "mobile internet and internal storage. " +
+                "Confirm the exact model, memory " +
+                "and storage before accepting an order.";
+
+            addProduct(
+                "TMET-PHN-" + String(number).padStart(3, "0"),
+                name,
+                "phones",
+                makePrice(700, 8500, number + 100),
+                images.phones[number % 2],
+                description
+            );
+        }
+    }
+
+
+    // ============================================
+    // 3. ACCESSORIES - 100 PRODUCTS
+    // ============================================
+
+    const accessoryTypes = [
+        "Wireless Mouse",
+        "USB Keyboard",
+        "Bluetooth Headphones",
+        "Laptop Charger",
+        "Phone Charger",
+        "Power Bank",
+        USB Flash Drive",
+        "Laptop Bag",
+        "Phone Case",
+        "USB-C Hub"
+    ];
+
+    for (let i = 0; i < 10; i++) {
+
+        for (let j = 0; j < 10; j++) {
+
+            const number = i * 10 + j + 1;
+
+            const name =
+                accessoryTypes[i] +
+                " Model " +
+                String(j + 1).padStart(2, "0");
+
+            const description =
+                "Temporary technology accessory listing. " +
+                "Check compatibility, connector type, " +
+                "capacity, colour and exact model " +
+                "before confirming the order.";
+
+            addProduct(
+                "TMET-ACC-" + String(number).padStart(3, "0"),
+                name,
+                "accessories",
+                makePrice(40, 2000, number + 200),
+                images.accessories[number % 2],
+                description
+            );
+        }
+    }
+
+
+    // ============================================
+    // 4. ICT EQUIPMENT - 100 PRODUCTS
+    // ============================================
+
+    const ictTypes = [
+        "Wi-Fi Router",
+        "Network Switch",
+        "Laser Printer",
+        "Projector",
+        "UPS Backup",
+        "Document Scanner",
+        "External Hard Drive",
+        "Webcam",
+        "POS Terminal",
+        "Computer Monitor"
+    ];
+
+    for (let i = 0; i < 10; i++) {
+
+        for (let j = 0; j < 10; j++) {
+
+            const number = i * 10 + j + 1;
+
+            const name =
+                ictTypes[i] +
+                " Model " +
+                String(j + 1).padStart(2, "0");
+
+            const description =
+                "Temporary ICT equipment listing. " +
+                "Confirm the exact model, technical " +
+                "specifications, compatibility and " +
+                "availability before accepting an order.";
+
+            addProduct(
+                "TMET-ICT-" + String(number).padStart(3, "0"),
+                name,
+                "ict-equipment",
+                makePrice(150, 12000, number + 300),
+                images["ict-equipment"][number % 2],
+                description
+            );
+        }
+    }
+
+
+    // ============================================
+    // 5. BOOKS - 100 PRODUCTS
+    // ============================================
+
+    const bookTopics = [
+        "Introduction to Computing",
+        "Computer Programming",
+        "Web Development",
+        "Computer Networking",
+        "Database Management",
+        "Information Systems",
+        "Cybersecurity",
+        "Computer Hardware",
+        "Software Engineering",
+        "Mathematics for Computing"
+    ];
+
+    for (let i = 0; i < 10; i++) {
+
+        for (let j = 0; j < 10; j++) {
+
+            const number = i * 10 + j + 1;
+
+            const name =
+                bookTopics[i] +
+                " - Volume " +
+                String(j + 1).padStart(2, "0");
+
+            const description =
+                "Temporary educational book listing. " +
+                "Confirm the author, publisher, " +
+                "edition, ISBN and availability " +
+                "before accepting an order.";
+
+            addProduct(
+                "TMET-BOK-" + String(number).padStart(3, "0"),
+                name,
+                "books",
+                makePrice(70, 500, number + 400),
+                images.books[number % 2],
+                description
+            );
+        }
+    }
+
+
+    // Return all 500 products
+
+    return catalogue;
+
+})();
+
 ];
 
 
