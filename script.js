@@ -46,11 +46,9 @@ const products = [
             Bang & Olufsen sound 
             and HD webcam."
 
-    };
+    }
     /*=========Dell Precision 5560=======*/
-     {
-
-        id: "TMET-LAP-002",
+     { id: "TMET-LAP-002",
 
         name: "Dell Precision 5560 (11th Gen)",
 
