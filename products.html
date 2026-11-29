@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,9 +8,17 @@
     <title>Products | TMET Technologies</title>
 
     <meta name="description" content="Explore computers, smartphones, accessories, ICT equipment, books and more at TMET Technologies.">
+    <meta name="keywords" content="TMET Technologies, online store Ghana, computers, phones, electronics">
+    <meta name="author" content="TMET Technologies">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#071B3A">
 
-    <meta name="theme-color" content="#071a35">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Products | TMET Technologies">
+    <meta property="og:description" content="Explore computers, smartphones, accessories, ICT equipment, books and more at TMET Technologies.">
+    <meta property="og:url" content="https://nartkayphilus.github.io/tmet-technologies/products.html">
 
+    <link rel="canonical" href="https://nartkayphilus.github.io/tmet-technologies/products.html">
     <link rel="stylesheet" href="style.css">
 
     <script src="script.js" defer></script>
@@ -17,87 +26,87 @@
 
 <body>
 
-    <!-- ANNOUNCEMENT BAR -->
-    <div class="announcement-bar">
-        <p>Welcome to TMET Technologies. Your trusted technology store.</p>
-    </div>
-
+    <a href="#main-content" class="skip-link">
+        Skip to main content
+    </a>
 
     <!-- HEADER -->
+
     <header class="site-header">
+        <div class="container header-container">
 
-        <div class="header-container">
+            <a href="index.html" class="brand" aria-label="TMET Technologies Home">
+                <span class="brand-symbol">T</span>
 
-            <a href="index.html" class="brand">
-                <span class="brand-name">TMET</span>
-                <span class="brand-tagline">TECHNOLOGIES</span>
+                <span class="brand-name">
+                    TMET
+                    <small>TECHNOLOGIES</small>
+                </span>
             </a>
 
             <button
                 class="menu-toggle"
                 id="menu-toggle"
+                type="button"
                 aria-label="Open navigation menu"
                 aria-expanded="false"
-            >
+                aria-controls="main-navigation">
+
                 <span></span>
                 <span></span>
                 <span></span>
             </button>
 
             <nav class="main-navigation" id="main-navigation">
-
                 <a href="index.html">Home</a>
-
-                <a href="products.html" class="active" aria-current="page">
-                    Products
-                </a>
-
+                <a href="products.html" class="active" aria-current="page">Products</a>
                 <a href="categories.html">Categories</a>
-
                 <a href="account.html">Account</a>
-
                 <a href="wallet.html">Wallet</a>
-
             </nav>
 
             <div class="header-actions">
 
                 <a
                     href="#product-search-input"
-                    class="search-focus-button"
+                    class="header-search-button"
                     id="search-focus-button"
-                    aria-label="Search products"
-                >
+                    aria-label="Search products">
+                    <span aria-hidden="true">⌕</span>
                     Search
                 </a>
 
                 <a href="cart.html" class="cart-button">
-                    Cart
-                    <span id="cart-count">0</span>
+                    <span>My Cart</span>
+                    <span class="cart-count" id="cart-count">0</span>
                 </a>
 
             </div>
 
         </div>
-
     </header>
 
 
     <!-- MAIN CONTENT -->
-    <main>
+
+    <main id="main-content">
+
 
         <!-- PAGE INTRODUCTION -->
+
         <section class="page-hero">
 
             <div class="container">
 
-                <p class="section-label">TMET TECHNOLOGIES STORE</p>
+                <span class="eyebrow">
+                    TMET TECHNOLOGIES STORE
+                </span>
 
                 <h1>Explore Our Products</h1>
 
                 <p>
-                    Discover technology products, computers, smartphones,
-                    accessories, ICT equipment, books and more.
+                    Discover computers, smartphones, accessories,
+                    ICT equipment, books and more — all in one place.
                 </p>
 
             </div>
@@ -106,20 +115,24 @@
 
 
         <!-- PRODUCTS SECTION -->
-        <section class="products-section" id="products">
+
+        <section class="products-section section-padding" id="products">
 
             <div class="container">
 
                 <div class="section-heading">
 
-                    <div>
-                        <p class="section-label">OUR COLLECTION</p>
-                        <h2>Find What You Need</h2>
-                        <p>
-                            Browse our collection and discover products
-                            that meet your needs.
-                        </p>
-                    </div>
+                    <span class="eyebrow">OUR COLLECTION</span>
+
+                    <h2>
+                        Find What
+                        <span>You Need.</span>
+                    </h2>
+
+                    <p>
+                        Browse our collection and discover products
+                        that meet your needs.
+                    </p>
 
                 </div>
 
@@ -133,8 +146,7 @@
                             type="search"
                             id="product-search-input"
                             placeholder="Search for a product..."
-                            aria-label="Search products"
-                        >
+                            aria-label="Search products">
 
                     </div>
 
@@ -146,22 +158,10 @@
                         <select id="product-sort">
 
                             <option value="default">Default</option>
-
-                            <option value="name-asc">
-                                Name: A to Z
-                            </option>
-
-                            <option value="name-desc">
-                                Name: Z to A
-                            </option>
-
-                            <option value="price-asc">
-                                Price: Low to High
-                            </option>
-
-                            <option value="price-desc">
-                                Price: High to Low
-                            </option>
+                            <option value="name-asc">Name: A to Z</option>
+                            <option value="name-desc">Name: Z to A</option>
+                            <option value="price-asc">Price: Low to High</option>
+                            <option value="price-desc">Price: High to Low</option>
 
                         </select>
 
@@ -173,51 +173,27 @@
                 <!-- CATEGORY FILTERS -->
                 <div class="product-filters">
 
-                    <button
-                        class="filter-button active"
-                        data-category="all"
-                        type="button"
-                    >
+                    <button class="filter-button active" data-category="all" type="button">
                         All Products
                     </button>
 
-                    <button
-                        class="filter-button"
-                        data-category="computers"
-                        type="button"
-                    >
+                    <button class="filter-button" data-category="computers" type="button">
                         Computers
                     </button>
 
-                    <button
-                        class="filter-button"
-                        data-category="phones"
-                        type="button"
-                    >
+                    <button class="filter-button" data-category="phones" type="button">
                         Phones
                     </button>
 
-                    <button
-                        class="filter-button"
-                        data-category="accessories"
-                        type="button"
-                    >
+                    <button class="filter-button" data-category="accessories" type="button">
                         Accessories
                     </button>
 
-                    <button
-                        class="filter-button"
-                        data-category="ict-equipment"
-                        type="button"
-                    >
+                    <button class="filter-button" data-category="ict-equipment" type="button">
                         ICT Equipment
                     </button>
 
-                    <button
-                        class="filter-button"
-                        data-category="books"
-                        type="button"
-                    >
+                    <button class="filter-button" data-category="books" type="button">
                         Books
                     </button>
 
@@ -225,15 +201,9 @@
 
 
                 <!-- PRODUCT COUNT / RESULTS -->
-                <div class="product-results-heading">
-
-                    <h3>Available Products</h3>
-
-                    <p id="product-results-count">
-                        Browse our product collection
-                    </p>
-
-                </div>
+                <p class="product-results-count" id="product-results-count">
+                    Browse our product collection
+                </p>
 
 
                 <!-- PRODUCT DISPLAY -->
@@ -249,21 +219,27 @@
 
 
         <!-- SHOPPING SUPPORT -->
-        <section class="shopping-support">
+
+        <section class="contact-section section-padding">
 
             <div class="container">
 
-                <div class="support-content">
+                <div class="delivery-notice">
 
-                    <h2>Need Help Finding a Product?</h2>
+                    <span class="eyebrow">NEED HELP?</span>
+
+                    <h2>
+                        Need Help Finding
+                        <span>A Product?</span>
+                    </h2>
 
                     <p>
                         Our team is ready to help you find the right
                         technology product for your needs.
                     </p>
 
-                    <a href="contact.html" class="primary-button">
-                        Contact Our Team
+                    <a href="contact.html" class="button button-primary">
+                        Contact Our Team →
                     </a>
 
                 </div>
@@ -275,59 +251,112 @@
     </main>
 
 
+    <!-- FIXED BOTTOM NAVIGATION -->
+    <!-- IMPORTANT: Keep this navigation on every website page. -->
+
+    <nav class="bottom-navigation" aria-label="Main navigation">
+
+        <a href="index.html" class="bottom-nav-item">
+            <span class="bottom-nav-icon" aria-hidden="true">⌂</span>
+            <span>Home</span>
+        </a>
+
+        <a href="products.html" class="bottom-nav-item active" aria-current="page">
+            <span class="bottom-nav-icon" aria-hidden="true">▣</span>
+            <span>Products</span>
+        </a>
+
+        <a href="categories.html" class="bottom-nav-item">
+            <span class="bottom-nav-icon" aria-hidden="true">▦</span>
+            <span>Categories</span>
+        </a>
+
+        <a href="account.html" class="bottom-nav-item">
+            <span class="bottom-nav-icon" aria-hidden="true">♙</span>
+            <span>Account</span>
+        </a>
+
+        <a href="wallet.html" class="bottom-nav-item">
+            <span class="bottom-nav-icon" aria-hidden="true">₵</span>
+            <span>Wallet</span>
+        </a>
+
+    </nav>
+
+
     <!-- FOOTER -->
+
     <footer class="site-footer">
 
-        <div class="container">
+        <div class="container footer-container">
 
-            <div class="footer-content">
+            <div class="footer-brand">
 
-                <div class="footer-brand">
+                <a href="index.html" class="brand">
+                    <span class="brand-symbol">T</span>
 
-                    <a href="index.html" class="brand">
-                        <span class="brand-name">TMET</span>
-                        <span class="brand-tagline">TECHNOLOGIES</span>
-                    </a>
+                    <span class="brand-name">
+                        TMET
+                        <small>TECHNOLOGIES</small>
+                    </span>
+                </a>
 
-                    <p>
-                        Your trusted destination for technology products,
-                        ICT equipment and accessories.
-                    </p>
-
-                </div>
-
-
-                <div class="footer-links">
-
-                    <h3>Quick Links</h3>
-
-                    <a href="index.html">Home</a>
-                    <a href="products.html">Products</a>
-                    <a href="categories.html">Categories</a>
-                    <a href="account.html">My Account</a>
-                    <a href="wallet.html">My Wallet</a>
-
-                </div>
-
-
-                <div class="footer-links">
-
-                    <h3>Customer Services</h3>
-
-                    <a href="cart.html">Shopping Cart</a>
-                    <a href="checkout.html">Checkout</a>
-                    <a href="contact.html">Contact Us</a>
-
-                </div>
+                <p>
+                    Your online destination for computers,
+                    phones, accessories, ICT equipment,
+                    books and more.
+                </p>
 
             </div>
 
 
-            <div class="footer-bottom">
+            <div class="footer-links">
+
+                <h3>Explore</h3>
+
+                <a href="index.html">Home</a>
+                <a href="products.html">Products</a>
+                <a href="categories.html">Categories</a>
+                <a href="cart.html">Shopping Cart</a>
+
+            </div>
+
+
+            <div class="footer-links">
+
+                <h3>Customer Services</h3>
+
+                <a href="account.html">My Account</a>
+                <a href="wallet.html">Shopping Wallet</a>
+                <a href="checkout.html">Checkout</a>
+                <a href="contact.html">Contact Us</a>
+
+            </div>
+
+
+            <div class="footer-links">
+
+                <h3>Business</h3>
+
+                <a href="products.html">Our Store</a>
+                <a href="contact.html">Business Enquiries</a>
+
+            </div>
+
+        </div>
+
+
+        <div class="footer-bottom">
+
+            <div class="container">
 
                 <p>
-                    &copy; <span id="current-year"></span>
+                    © <span id="current-year">2026</span>
                     TMET Technologies. All rights reserved.
+                </p>
+
+                <p>
+                    Technology. Products. Possibilities.
                 </p>
 
             </div>
@@ -335,55 +364,6 @@
         </div>
 
     </footer>
-
-
-    <!-- FIXED BOTTOM NAVIGATION -->
-    <nav class="bottom-navigation" aria-label="Main navigation">
-
-        <a href="index.html" class="bottom-nav-item">
-
-            <span class="bottom-nav-icon">⌂</span>
-            <span>Home</span>
-
-        </a>
-
-
-        <a
-            href="products.html"
-            class="bottom-nav-item active"
-            aria-current="page"
-        >
-
-            <span class="bottom-nav-icon">▦</span>
-            <span>Products</span>
-
-        </a>
-
-
-        <a href="categories.html" class="bottom-nav-item">
-
-            <span class="bottom-nav-icon">☷</span>
-            <span>Categories</span>
-
-        </a>
-
-
-        <a href="account.html" class="bottom-nav-item">
-
-            <span class="bottom-nav-icon">♙</span>
-            <span>Account</span>
-
-        </a>
-
-
-        <a href="wallet.html" class="bottom-nav-item">
-
-            <span class="bottom-nav-icon">▣</span>
-            <span>Wallet</span>
-
-        </a>
-
-    </nav>
 
 </body>
 </html>
