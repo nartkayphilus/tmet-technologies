@@ -33,7 +33,7 @@ const products = [
 
         price: 5340.60,
 
-        image: "",
+        image: "F05B254F-32C1-44AF-9208-F24FB4A6DADA.jpeg",
 
         description:
 
