@@ -1847,6 +1847,34 @@ button:disabled,
     margin-bottom: 20px;
 }
 
+.cart-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.cart-section-heading a {
+    color: var(--blue);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.cart-summary-note {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 14px;
+}
+
+.cart-payment-info {
+    margin-top: 14px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+}
+
 
 /* 21. CHECKOUT PAGE */
 
