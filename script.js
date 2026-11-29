@@ -20,13 +20,6 @@ const TMET_CONFIG = {
    2. PRODUCT DATABASE
 ===================================================== */
 
-// Products will be added here when we prepare the catalogue.
-
-const products = [ 
-/* =====================================================
-   2. PRODUCT DATABASE
-===================================================== */
-
 const products = (() => {
 
     const catalogue = [];
@@ -58,7 +51,6 @@ const products = (() => {
             "https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=900&q=80"
         ]
     };
-];
 
 
 /* =====================================================
