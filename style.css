@@ -1580,6 +1580,19 @@ button:disabled,
     font-size: 12px;
 }
 
+.product-category {
+    display: inline-block;
+    color: var(--blue);
+    background: var(--blue-soft);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+}
+
 .product-price {
     color: var(--blue);
     font-size: 20px;
@@ -1593,6 +1606,10 @@ button:disabled,
 
 .product-grid:empty {
     display: none;
+}
+
+.product-grid .empty-state {
+    grid-column: 1 / -1;
 }
 
 .empty-state {
@@ -1626,6 +1643,12 @@ button:disabled,
 .account-card h2 {
     color: var(--navy);
     font-size: 22px;
+    margin-bottom: 10px;
+}
+
+.account-card > p {
+    color: var(--muted);
+    font-size: 13px;
     margin-bottom: 22px;
 }
 
@@ -2043,6 +2066,41 @@ button:disabled,
     border-color: var(--blue);
     background: white;
     box-shadow: 0 0 0 4px rgba(23,105,255,.09);
+}
+
+.account-form-options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 14px 0 20px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.account-form-options a {
+    color: var(--blue);
+    font-weight: 700;
+}
+
+.remember-option,
+.terms-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.terms-option {
+    margin: 18px 0;
+}
+
+.remember-option input,
+.terms-option input {
+    margin-top: 2px;
+    accent-color: var(--blue);
 }
 
 input:disabled,
