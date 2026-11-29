@@ -22,7 +22,8 @@ const TMET_CONFIG = {
 
 // Products will be added here when we prepare the catalogue.
 
-const products = [ {
+const products = [ 
+    {
 
         id: "TMET-LAP-001",
 
