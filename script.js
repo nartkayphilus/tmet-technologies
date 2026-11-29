@@ -37,11 +37,14 @@ const products = [
 
         description:
 
-            "Intel Core i5 10th Generation, 16GB RAM, " +
-
-            "256GB SSD, fingerprint sensor, Wi-Fi 6, " +
-
-            "Bluetooth, Bang & Olufsen sound and HD webcam."
+            "Intel Core i5 10th Generation
+            16GB RAM"
+            "256GB SSD, 
+            fingerprint sensor, 
+            Wi-Fi 6, " +
+            "Bluetooth, 
+            Bang & Olufsen sound 
+            and HD webcam."
 
     }
 ];
