@@ -56,7 +56,7 @@ const products = [
 
         category: "computers",
 
-        price: 9500,
+        price: 9500.00,
 
         image: "images/dell-precision-5560.jpg",
 
