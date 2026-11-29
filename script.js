@@ -47,7 +47,7 @@ const products = [
             and HD webcam."
 
     }
-    /*=========Dell Precision 5560===
+    /*=========Dell Precision 5560=======*/
      {
 
         id: "TMET-LAP-002",
