@@ -1,7 +1,7 @@
 /* =====================================================
    TMET TECHNOLOGIES
    MULTI-PAGE ONLINE STORE
-   Version 1.0
+   Version 2.0
 ===================================================== */
 
 
@@ -19,56 +19,85 @@ const TMET_CONFIG = {
 /* =====================================================
    2. PRODUCT DATABASE
    ---------------------------------------------------
-   FIX: this whole block used to be an arrow function
-   that opened with "(() => {" but never closed with
-   "})()" — so `products` never became an array, and
-   the DOMContentLoaded listener below it was
-   accidentally nested inside the broken function
-   instead of running on its own. Both are fixed here.
+   HOW THIS WORKS
+   `addProduct({ name, category, description, cost, image })`
+   is the only thing you ever need to call. You give it the
+   COST price — what you pay — and `price` (what the customer
+   sees) is always calculated automatically as cost + 10%.
+   You never type a selling price yourself, so there's no
+   risk of a markup mistake.
 
-   HOW TO ADD REAL PRODUCTS:
-   Call addProduct({ name, category, description, cost, image })
-   for each item. You only ever supply the COST price —
-   `price` (what customers see) is always calculated
-   automatically as cost + 10% markup, so you never have
-   to do that math yourself or risk a typo in a sale price.
+   ABOUT THE ~1,000 PRODUCTS BELOW
+   These are AI-GENERATED PLACEHOLDER LISTINGS — realistic
+   combinations of real brand names with invented model
+   numbers, specs and cost prices — built by the generator
+   functions further down, not individually hand-typed.
+   They exist so your site is fully populated and browsable
+   across all five categories today.
 
-   The 40 laptops below are PLACEHOLDER data (invented
-   models and costs) so the site works and looks right
-   today. Replace them with your real supplier list —
-   same addProduct(...) calls, just with real numbers —
-   and this scales to 500 products with no other changes.
+   Before you take real customer orders:
+   - Replace cost prices with what you actually pay suppliers.
+   - Replace or remove listings for products you don't
+     actually stock.
+
+   ABOUT THE PHOTOS
+   I can't scrape or re-host exact manufacturer/retailer
+   product photos here — that's copyrighted photography
+   (Dell's, HP's, a retailer's, etc.), and using it without
+   a license is a real legal risk for your business, not
+   just a technical one. So each category below cycles
+   through a small set of free-license stock photos instead
+   of a unique photo per model — which is why pictures repeat
+   within a category.
+
+   TO GET REAL, NON-REPEATING PHOTOS:
+   Send me image URLs or files for specific products (from
+   your suppliers, or photos you take yourself) and I will
+   wire each one in as that exact product's `image` — this
+   scales to all 1,000 once you have them.
 ===================================================== */
 
 const products = (() => {
 
     const catalogue = [];
 
+    // Free-license stock photos (Unsplash), several per category
+    // so repetition is less obvious. Still generic, not per-model.
     const images = {
 
         computers: [
             "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&q=80",
-            "https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&w=900&q=80"
+            "https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=900&q=80"
         ],
 
         phones: [
             "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=900&q=80",
-            "https://images.unsplash.com/photo-1512499617640-c74ae3a79d37?auto=format&fit=crop&w=900&q=80"
+            "https://images.unsplash.com/photo-1512499617640-c74ae3a79d37?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1529653762956-b0a27278529c?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=900&q=80"
         ],
 
         accessories: [
             "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=900&q=80",
-            "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=900&q=80"
+            "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1600086827875-a63b01f1335c?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1572569511254-d8f925fe2cbd?auto=format&fit=crop&w=900&q=80"
         ],
 
         "ict-equipment": [
             "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=900&q=80",
-            "https://images.unsplash.com/photo-1585362028211-dee1aba5fdd3?auto=format&fit=crop&w=900&q=80"
+            "https://images.unsplash.com/photo-1585362028211-dee1aba5fdd3?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=900&q=80"
         ],
 
         books: [
             "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=900&q=80",
-            "https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=900&q=80"
+            "https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1495446815901-a7297e633e8d?auto=format&fit=crop&w=900&q=80"
         ]
     };
 
@@ -76,7 +105,7 @@ const products = (() => {
     // The markup applied to every cost price. 0.10 = 10%.
     const MARKUP = 0.10;
 
-    let imageCounters = {};
+    const imageCounters = {};
 
     function addProduct({ name, category, description, cost, image }) {
 
@@ -99,6 +128,7 @@ const products = (() => {
             name,
             category,
             description,
+            cost: Math.round(Number(cost)),
             price: Math.round(Number(cost) * (1 + MARKUP)),
             image: chosenImage
         });
@@ -106,54 +136,246 @@ const products = (() => {
     }
 
 
+    // A small deterministic "random" picker so the generated
+    // catalogue looks varied instead of repeating in lockstep.
+    function pick(list, seed) {
+        return list[seed % list.length];
+    }
+
+
     /* ---------------------------------------------------
-       SAMPLE / PLACEHOLDER LAPTOPS
-       Invented models and cost prices — replace with your
-       real supplier list. "cost" is what you pay; "price"
-       (what the customer sees) is calculated above.
+       2a. COMPUTERS / LAPTOPS  (~200 products)
     --------------------------------------------------- */
 
-    addProduct({ name: "Lenovo ThinkPad E14 Gen 3", category: "computers", description: "i5-11th Gen · 8GB RAM · 256GB SSD", cost: 3200 });
-    addProduct({ name: "Lenovo IdeaPad 3 15", category: "computers", description: "i3-11th Gen · 8GB RAM · 1TB HDD", cost: 2400 });
-    addProduct({ name: "Lenovo ThinkPad T480 (Refurbished)", category: "computers", description: "i7-8th Gen · 16GB RAM · 512GB SSD", cost: 3600 });
-    addProduct({ name: "HP ProBook 450 G8", category: "computers", description: "i5-11th Gen · 8GB RAM · 512GB SSD", cost: 3400 });
-    addProduct({ name: "HP EliteBook 840 G5 (Refurbished)", category: "computers", description: "i5-8th Gen · 8GB RAM · 256GB SSD", cost: 2600 });
-    addProduct({ name: "HP Pavilion 15", category: "computers", description: "Ryzen 5 · 8GB RAM · 512GB SSD", cost: 3100 });
-    addProduct({ name: "Dell Latitude 5490 (Refurbished)", category: "computers", description: "i5-8th Gen · 8GB RAM · 256GB SSD", cost: 2500 });
-    addProduct({ name: "Dell Inspiron 15 3000", category: "computers", description: "i3-10th Gen · 4GB RAM · 1TB HDD", cost: 2100 });
-    addProduct({ name: "Dell XPS 13 9370 (Refurbished)", category: "computers", description: "i7-8th Gen · 16GB RAM · 512GB SSD", cost: 4200 });
-    addProduct({ name: "Dell Latitude 7490 (Refurbished)", category: "computers", description: "i5-8th Gen · 16GB RAM · 256GB SSD", cost: 3300 });
-    addProduct({ name: "Asus VivoBook 15", category: "computers", description: "i3-11th Gen · 8GB RAM · 256GB SSD", cost: 2550 });
-    addProduct({ name: "Asus TUF Gaming F15", category: "computers", description: "i5-11th Gen · 8GB RAM · GTX1650 · 512GB SSD", cost: 5200 });
-    addProduct({ name: "Asus ZenBook 14", category: "computers", description: "i5-10th Gen · 8GB RAM · 512GB SSD", cost: 3900 });
-    addProduct({ name: "Acer Aspire 5", category: "computers", description: "Ryzen 3 · 8GB RAM · 256GB SSD", cost: 2300 });
-    addProduct({ name: "Acer Swift 3", category: "computers", description: "i5-10th Gen · 8GB RAM · 512GB SSD", cost: 3350 });
-    addProduct({ name: "Acer TravelMate P2 (Refurbished)", category: "computers", description: "i3-8th Gen · 4GB RAM · 500GB HDD", cost: 1850 });
-    addProduct({ name: "Apple MacBook Air M1 2020 (Refurbished)", category: "computers", description: "M1 · 8GB RAM · 256GB SSD", cost: 6800 });
-    addProduct({ name: "Apple MacBook Pro 13 2019 (Refurbished)", category: "computers", description: "i5 · 8GB RAM · 256GB SSD", cost: 7200 });
-    addProduct({ name: "Apple MacBook Air 13 2017 (Refurbished)", category: "computers", description: "i5 · 8GB RAM · 128GB SSD", cost: 4900 });
-    addProduct({ name: "Toshiba Satellite Pro R50 (Refurbished)", category: "computers", description: "i3-6th Gen · 4GB RAM · 500GB HDD", cost: 1600 });
-    addProduct({ name: "Lenovo ThinkPad X280 (Refurbished)", category: "computers", description: "i5-8th Gen · 8GB RAM · 256GB SSD", cost: 2950 });
-    addProduct({ name: "Lenovo Legion 5", category: "computers", description: "Ryzen 5 · 16GB RAM · GTX1650 · 512GB SSD", cost: 5600 });
-    addProduct({ name: "HP ProBook 440 G6 (Refurbished)", category: "computers", description: "i5-8th Gen · 8GB RAM · 256GB SSD", cost: 2800 });
-    addProduct({ name: "HP EliteBook 850 G6 (Refurbished)", category: "computers", description: "i7-8th Gen · 16GB RAM · 512GB SSD", cost: 3950 });
-    addProduct({ name: "Dell Vostro 15 3500", category: "computers", description: "i5-11th Gen · 8GB RAM · 512GB SSD", cost: 3250 });
-    addProduct({ name: "Dell Latitude E7450 (Refurbished)", category: "computers", description: "i5-5th Gen · 8GB RAM · 256GB SSD", cost: 1950 });
-    addProduct({ name: "Asus ExpertBook B1500", category: "computers", description: "i5-11th Gen · 8GB RAM · 512GB SSD", cost: 3650 });
-    addProduct({ name: "Asus ROG Strix G15", category: "computers", description: "Ryzen 7 · 16GB RAM · RTX3050 · 512GB SSD", cost: 6900 });
-    addProduct({ name: "Acer Nitro 5", category: "computers", description: "i5-10th Gen · 8GB RAM · GTX1650 · 512GB SSD", cost: 5100 });
-    addProduct({ name: "Acer Chromebook 314", category: "computers", description: "Celeron · 4GB RAM · 32GB eMMC", cost: 1300 });
-    addProduct({ name: "Apple MacBook Pro 15 2017 (Refurbished)", category: "computers", description: "i7 · 16GB RAM · 256GB SSD", cost: 7600 });
-    addProduct({ name: "Lenovo ThinkBook 14", category: "computers", description: "i5-11th Gen · 8GB RAM · 512GB SSD", cost: 3450 });
-    addProduct({ name: "HP 15s-fq2xxx", category: "computers", description: "i3-11th Gen · 8GB RAM · 512GB SSD", cost: 2750 });
-    addProduct({ name: "Dell Latitude 3420", category: "computers", description: "i5-11th Gen · 8GB RAM · 256GB SSD", cost: 3150 });
-    addProduct({ name: "Asus VivoBook Flip 14", category: "computers", description: "i3-10th Gen · 4GB RAM · 256GB SSD · Touch", cost: 2650 });
-    addProduct({ name: "Acer Aspire 7", category: "computers", description: "i5-10th Gen · 8GB RAM · GTX1650 · 512GB SSD", cost: 4300 });
-    addProduct({ name: "Lenovo IdeaPad Flex 5", category: "computers", description: "Ryzen 5 · 8GB RAM · 256GB SSD · Touch", cost: 3550 });
-    addProduct({ name: "HP ZBook 15 G5 (Refurbished Workstation)", category: "computers", description: "i7-8th Gen · 16GB RAM · 512GB SSD", cost: 4600 });
-    addProduct({ name: "Dell Precision 3520 (Refurbished Workstation)", category: "computers", description: "i7-7th Gen · 16GB RAM · 512GB SSD", cost: 4100 });
-    addProduct({ name: "Asus ROG Zephyrus G14", category: "computers", description: "Ryzen 9 · 16GB RAM · RTX3060 · 1TB SSD", cost: 8900 });
-    addProduct({ name: "Acer Spin 3", category: "computers", description: "i5-10th Gen · 8GB RAM · 512GB SSD · Convertible", cost: 3700 });
+    (function generateComputers(count) {
+
+        const lines = [
+            { brand: "Lenovo", series: ["ThinkPad E14", "ThinkPad T14", "IdeaPad 3", "IdeaPad Slim 5", "Legion 5", "ThinkBook 14"] },
+            { brand: "HP", series: ["ProBook 450", "ProBook 440", "EliteBook 840", "Pavilion 15", "Pavilion x360", "ZBook Firefly"] },
+            { brand: "Dell", series: ["Latitude 5420", "Latitude 3420", "Inspiron 15", "Vostro 3500", "XPS 13", "Precision 3560"] },
+            { brand: "Asus", series: ["VivoBook 15", "VivoBook Flip 14", "ZenBook 14", "TUF Gaming F15", "ExpertBook B1", "ROG Strix G15"] },
+            { brand: "Acer", series: ["Aspire 5", "Aspire 7", "Swift 3", "Nitro 5", "TravelMate P2", "Spin 3"] },
+            { brand: "Apple", series: ["MacBook Air M1", "MacBook Air M2", "MacBook Pro 13", "MacBook Pro 14", "MacBook Pro 16"] },
+            { brand: "Toshiba", series: ["Satellite Pro", "Portege", "Tecra"] },
+            { brand: "MSI", series: ["Modern 14", "Prestige 14", "GF63 Gaming", "Katana GF66"] },
+            { brand: "Microsoft", series: ["Surface Laptop 4", "Surface Laptop Go"] },
+            { brand: "Samsung", series: ["Galaxy Book", "Galaxy Book Pro"] }
+        ];
+
+        const cpus = ["Celeron N4020", "Pentium Silver", "i3-10th Gen", "i3-11th Gen", "i3-1215U", "i5-10th Gen", "i5-11th Gen", "i5-1235U", "i5-12th Gen", "i7-10th Gen", "i7-11th Gen", "i7-1255U", "Ryzen 3 3250U", "Ryzen 5 5500U", "Ryzen 5 7530U", "Ryzen 7 5700U", "M1", "M2"];
+        const rams = ["4GB", "8GB", "16GB", "32GB"];
+        const storages = ["128GB SSD", "256GB SSD", "512GB SSD", "1TB SSD", "500GB HDD", "1TB HDD"];
+        const brandBaseCost = { Lenovo: 2200, HP: 2300, Dell: 2200, Asus: 2300, Acer: 2000, Apple: 5200, Toshiba: 1900, MSI: 3200, Microsoft: 4200, Samsung: 3400 };
+        const cpuPremium = { "Celeron N4020": 0, "Pentium Silver": 100, "i3-10th Gen": 300, "i3-11th Gen": 400, "i3-1215U": 500, "i5-10th Gen": 700, "i5-11th Gen": 900, "i5-1235U": 1000, "i5-12th Gen": 1100, "i7-10th Gen": 1500, "i7-11th Gen": 1700, "i7-1255U": 1900, "Ryzen 3 3250U": 350, "Ryzen 5 5500U": 900, "Ryzen 5 7530U": 1100, "Ryzen 7 5700U": 1600, M1: 2200, M2: 2800 };
+        const ramPremium = { "4GB": 0, "8GB": 300, "16GB": 800, "32GB": 1800 };
+        const storagePremium = { "128GB SSD": 100, "256GB SSD": 300, "512GB SSD": 600, "1TB SSD": 1100, "500GB HDD": 50, "1TB HDD": 150 };
+
+        for (let i = 0; i < count; i++) {
+
+            const line = pick(lines, i);
+            const seriesName = pick(line.series, Math.floor(i / lines.length) + i);
+            const cpu = pick(cpus, i * 3 + 1);
+            const ram = pick(rams, i * 5 + 2);
+            const storage = pick(storages, i * 7 + 3);
+
+            const cost =
+                brandBaseCost[line.brand] +
+                cpuPremium[cpu] +
+                ramPremium[ram] +
+                storagePremium[storage];
+
+            addProduct({
+                name: `${line.brand} ${seriesName} (Variant ${i + 1})`,
+                category: "computers",
+                description: `${cpu} · ${ram} RAM · ${storage}`,
+                cost
+            });
+
+        }
+
+    })(200);
+
+
+    /* ---------------------------------------------------
+       2b. PHONES  (~200 products)
+    --------------------------------------------------- */
+
+    (function generatePhones(count) {
+
+        const lines = [
+            { brand: "Samsung", series: ["Galaxy A14", "Galaxy A25", "Galaxy A55", "Galaxy S23", "Galaxy S24", "Galaxy M14"] },
+            { brand: "Tecno", series: ["Spark 10", "Spark 20", "Camon 20", "Pova 5", "Phantom X5"] },
+            { brand: "Infinix", series: ["Hot 30", "Hot 40", "Note 30", "Zero 30", "Smart 8"] },
+            { brand: "Itel", series: ["A60", "A70", "P40", "S23"] },
+            { brand: "Xiaomi", series: ["Redmi 12", "Redmi Note 12", "Redmi Note 13", "Poco X6"] },
+            { brand: "Apple", series: ["iPhone 11", "iPhone 12", "iPhone 13", "iPhone 14", "iPhone 15"] },
+            { brand: "Oppo", series: ["A58", "A78", "Reno 10"] },
+            { brand: "Nokia", series: ["G21", "G42", "C32"] }
+        ];
+
+        const storages = ["32GB", "64GB", "128GB", "256GB", "512GB"];
+        const rams = ["2GB", "3GB", "4GB", "6GB", "8GB"];
+        const brandBaseCost = { Samsung: 1200, Tecno: 700, Infinix: 750, Itel: 450, Xiaomi: 1300, Apple: 3200, Oppo: 1400, Nokia: 900 };
+        const storagePremium = { "32GB": 0, "64GB": 150, "128GB": 400, "256GB": 900, "512GB": 1800 };
+        const ramPremium = { "2GB": 0, "3GB": 100, "4GB": 250, "6GB": 500, "8GB": 800 };
+
+        for (let i = 0; i < count; i++) {
+
+            const line = pick(lines, i);
+            const seriesName = pick(line.series, Math.floor(i / lines.length) + i);
+            const storage = pick(storages, i * 3 + 1);
+            const ram = pick(rams, i * 5 + 2);
+
+            const cost =
+                brandBaseCost[line.brand] +
+                storagePremium[storage] +
+                ramPremium[ram];
+
+            addProduct({
+                name: `${line.brand} ${seriesName} (Batch ${i + 1})`,
+                category: "phones",
+                description: `${ram} RAM · ${storage} Storage`,
+                cost
+            });
+
+        }
+
+    })(200);
+
+
+    /* ---------------------------------------------------
+       2c. ACCESSORIES  (~200 products)
+    --------------------------------------------------- */
+
+    (function generateAccessories(count) {
+
+        const items = [
+            { name: "Wireless Mouse", baseCost: 60 },
+            { name: "Mechanical Keyboard", baseCost: 220 },
+            { name: "Laptop Bag", baseCost: 150 },
+            { name: "USB-C Hub (7-in-1)", baseCost: 180 },
+            { name: "Bluetooth Headphones", baseCost: 250 },
+            { name: "Power Bank 20000mAh", baseCost: 200 },
+            { name: "Laptop Stand", baseCost: 130 },
+            { name: "HDMI Cable (2m)", baseCost: 40 },
+            { name: "Webcam HD 1080p", baseCost: 180 },
+            { name: "External Hard Drive 1TB", baseCost: 450 },
+            { name: "Flash Drive 64GB", baseCost: 70 },
+            { name: "Phone Case", baseCost: 35 },
+            { name: "Tempered Glass Screen Protector", baseCost: 25 },
+            { name: "Wireless Charger Pad", baseCost: 120 },
+            { name: "Gaming Mouse Pad (XL)", baseCost: 90 },
+            { name: "Laptop Cooling Pad", baseCost: 140 },
+            { name: "Portable Bluetooth Speaker", baseCost: 230 },
+            { name: "Car Phone Mount", baseCost: 55 }
+        ];
+
+        const brands = ["Anker", "Logitech", "HP", "Dell", "Generic", "Baseus", "JBL", "Hama", "Promate", "Havit"];
+
+        for (let i = 0; i < count; i++) {
+
+            const item = pick(items, i);
+            const brand = pick(brands, i * 3 + 1);
+            const variantCost = item.baseCost + ((i * 7) % 40) - 15;
+
+            addProduct({
+                name: `${brand} ${item.name}`,
+                category: "accessories",
+                description: `Compatible with most laptops and phones (Ref #${i + 1})`,
+                cost: Math.max(15, variantCost)
+            });
+
+        }
+
+    })(200);
+
+
+    /* ---------------------------------------------------
+       2d. ICT EQUIPMENT  (~200 products)
+    --------------------------------------------------- */
+
+    (function generateIctEquipment(count) {
+
+        const items = [
+            { name: "Network Switch 24-Port", baseCost: 900 },
+            { name: "WiFi Router Dual Band", baseCost: 350 },
+            { name: "UPS 650VA", baseCost: 450 },
+            { name: "UPS 1500VA", baseCost: 1600 },
+            { name: "HD Projector", baseCost: 2800 },
+            { name: "LaserJet Printer", baseCost: 1500 },
+            { name: "All-in-One Printer (Print/Scan/Copy)", baseCost: 1900 },
+            { name: "CCTV Camera Kit (4 Channel)", baseCost: 2200 },
+            { name: "Server Rack 12U", baseCost: 3500 },
+            { name: "Network Cable Cat6 (305m Box)", baseCost: 1100 },
+            { name: "Barcode Scanner", baseCost: 400 },
+            { name: "POS Terminal Machine", baseCost: 2600 },
+            { name: "Biometric Time Attendance Device", baseCost: 900 },
+            { name: "WiFi Access Point", baseCost: 650 }
+        ];
+
+        const brands = ["TP-Link", "D-Link", "HP", "Canon", "Epson", "APC", "Cisco", "Generic", "Huawei", "Ubiquiti"];
+
+        for (let i = 0; i < count; i++) {
+
+            const item = pick(items, i);
+            const brand = pick(brands, i * 3 + 1);
+            const variantCost = item.baseCost + ((i * 13) % 300) - 100;
+
+            addProduct({
+                name: `${brand} ${item.name}`,
+                category: "ict-equipment",
+                description: `Office / business grade (Ref #${i + 1})`,
+                cost: Math.max(150, variantCost)
+            });
+
+        }
+
+    })(200);
+
+
+    /* ---------------------------------------------------
+       2e. BOOKS  (~200 products)
+    --------------------------------------------------- */
+
+    (function generateBooks(count) {
+
+        const subjects = [
+            "Introduction to Computer Science",
+            "Web Development Fundamentals",
+            "Data Structures and Algorithms",
+            "Networking Essentials",
+            "Cybersecurity Basics",
+            "Database Management Systems",
+            "Digital Marketing Guide",
+            "Business Management",
+            "Accounting Principles",
+            "English Language Skills",
+            "Mathematics for ICT Students",
+            "Entrepreneurship in Practice",
+            "Office Software Essentials",
+            "Graphic Design Foundations",
+            "Mobile App Development"
+        ];
+
+        const editionCosts = { 1: 35, 2: 40, 3: 45, 4: 50 };
+
+        for (let i = 0; i < count; i++) {
+
+            const subject = pick(subjects, i);
+            const edition = (i % 4) + 1;
+            const cost = (editionCosts[edition] || 40) + ((i * 2) % 30);
+
+            addProduct({
+                name: `${subject} (${edition}${edition === 1 ? "st" : edition === 2 ? "nd" : edition === 3 ? "rd" : "th"} Edition)`,
+                category: "books",
+                description: `Paperback · Study guide (Copy #${i + 1})`,
+                cost
+            });
+
+        }
+
+    })(200);
+
 
     return catalogue;
 
