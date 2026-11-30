@@ -19,7 +19,42 @@ const TMET_CONFIG = {
 /* =====================================================
    2. PRODUCT DATABASE
    ---------------------------------------------------
-   
+   HOW THIS WORKS
+   `addProduct({ name, category, description, cost, image })`
+   is the only thing you ever need to call. You give it the
+   COST price — what you pay — and `price` (what the customer
+   sees) is always calculated automatically as cost + 10%.
+   You never type a selling price yourself, so there's no
+   risk of a markup mistake.
+
+   ABOUT THE ~1,000 PRODUCTS BELOW
+   These are AI-GENERATED PLACEHOLDER LISTINGS — realistic
+   combinations of real brand names with invented model
+   numbers, specs and cost prices — built by the generator
+   functions further down, not individually hand-typed.
+   They exist so your site is fully populated and browsable
+   across all five categories today.
+
+   Before you take real customer orders:
+   - Replace cost prices with what you actually pay suppliers.
+   - Replace or remove listings for products you don't
+     actually stock.
+
+   ABOUT THE PHOTOS
+   I can't scrape or re-host exact manufacturer/retailer
+   product photos here — that's copyrighted photography
+   (Dell's, HP's, a retailer's, etc.), and using it without
+   a license is a real legal risk for your business, not
+   just a technical one. So each category below cycles
+   through a small set of free-license stock photos instead
+   of a unique photo per model — which is why pictures repeat
+   within a category.
+
+   TO GET REAL, NON-REPEATING PHOTOS:
+   Send me image URLs or files for specific products (from
+   your suppliers, or photos you take yourself) and I will
+   wire each one in as that exact product's `image` — this
+   scales to all 1,000 once you have them.
 ===================================================== */
 
 const products = (() => {
@@ -746,9 +781,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             productGrid.innerHTML = `
 
-                <div class="empty-products">
-
-                    <span class="empty-products-icon">TMET</span>
+                <div class="empty-state">
 
                     <h3>
                         ${noProducts
@@ -814,7 +847,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     ${image}
 
-                    <div class="product-details">
+                    <div class="product-card-content">
 
                         <span class="product-category">
                             ${category}
@@ -1648,6 +1681,167 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Each page already marks its active navigation item
     // in its HTML. Do not override that selection here.
+
+
+    /* =================================================
+       29b. WALLET DEPOSIT / WITHDRAW MODAL
+       ---------------------------------------------------
+       This only runs on wallet.html (every element lookup
+       below uses optional chaining, so it does nothing on
+       other pages).
+
+       IMPORTANT: this is STRUCTURE ONLY. No real money
+       moves yet. Submitting the form shows a clear notice
+       instead of charging a card or sending a payout. Once
+       a payment provider (for deposits) and a payout API
+       (for withdrawals) are connected, replace the
+       walletModalForm submit handler below with the real
+       API calls — the form fields (amount, method,
+       destination) are already set up to collect what
+       those APIs will need.
+    ================================================= */
+
+    const walletModalOverlay = $("#wallet-modal-overlay");
+    const walletModal = $(".wallet-modal", walletModalOverlay);
+    const walletModalTitle = $("#wallet-modal-title");
+    const walletModalSubtitle = $("#wallet-modal-subtitle");
+    const walletModalForm = $("#wallet-modal-form");
+    const walletModalClose = $("#wallet-modal-close");
+    const walletModalSubmit = $("#wallet-modal-submit");
+
+    const walletMethodLabel = $("#wallet-method-label");
+    const walletMethodSelect = $("#wallet-method");
+    const walletDestinationGroup = $("#wallet-destination-group");
+    const walletDestinationLabel = $("#wallet-destination-label");
+    const walletDestinationInput = $("#wallet-destination");
+
+    const walletDepositButton = $("#wallet-deposit-button");
+    const walletWithdrawButton = $("#wallet-withdraw-button");
+
+    let walletModalAction = "deposit";
+
+    const walletModalCopy = {
+
+        deposit: {
+            title: "Deposit Funds",
+            subtitle: "Add money to your TMET wallet using Mobile Money, card or bank transfer.",
+            methodLabel: "Payment Method",
+            submitLabel: "Continue to Payment",
+            showDestination: false,
+            destinationLabel: "Mobile Money Number"
+        },
+
+        withdraw: {
+            title: "Withdraw Funds",
+            subtitle: "Send your available wallet balance to your Mobile Money or bank account.",
+            methodLabel: "Withdraw To",
+            submitLabel: "Request Withdrawal",
+            showDestination: true,
+            destinationLabel: "Mobile Money Number or Bank Account"
+        }
+
+    };
+
+
+    function openWalletModal(action) {
+
+        if (!walletModalOverlay) return;
+
+        walletModalAction = action;
+
+        const copy = walletModalCopy[action];
+
+        if (walletModalTitle) walletModalTitle.textContent = copy.title;
+        if (walletModalSubtitle) walletModalSubtitle.textContent = copy.subtitle;
+        if (walletMethodLabel) walletMethodLabel.textContent = copy.methodLabel;
+        if (walletModalSubmit) walletModalSubmit.textContent = copy.submitLabel;
+        if (walletDestinationLabel) walletDestinationLabel.textContent = copy.destinationLabel;
+
+        if (walletDestinationGroup) {
+            walletDestinationGroup.hidden = !copy.showDestination;
+        }
+
+        walletModalForm?.reset();
+
+        walletModalOverlay.classList.add("active");
+        walletModalOverlay.setAttribute("aria-hidden", "false");
+
+        document.body.style.overflow = "hidden";
+
+        walletModalClose?.focus();
+
+    }
+
+
+    function closeWalletModal() {
+
+        if (!walletModalOverlay) return;
+
+        walletModalOverlay.classList.remove("active");
+        walletModalOverlay.setAttribute("aria-hidden", "true");
+
+        document.body.style.overflow = "";
+
+    }
+
+
+    walletDepositButton?.addEventListener("click", function () {
+        openWalletModal("deposit");
+    });
+
+
+    walletWithdrawButton?.addEventListener("click", function () {
+        openWalletModal("withdraw");
+    });
+
+
+    walletModalClose?.addEventListener("click", closeWalletModal);
+
+
+    walletModalOverlay?.addEventListener("click", function (event) {
+
+        if (event.target === walletModalOverlay) {
+            closeWalletModal();
+        }
+
+    });
+
+
+    document.addEventListener("keydown", function (event) {
+
+        if (
+            event.key === "Escape" &&
+            walletModalOverlay?.classList.contains("active")
+        ) {
+            closeWalletModal();
+        }
+
+    });
+
+
+    walletModalForm?.addEventListener("submit", function (event) {
+
+        event.preventDefault();
+
+        if (!walletModalForm.checkValidity()) {
+            walletModalForm.reportValidity();
+            return;
+        }
+
+        const actionLabel = walletModalAction === "withdraw"
+            ? "Withdrawals"
+            : "Deposits";
+
+        alert(
+            actionLabel +
+            " are not yet connected to a payment provider. " +
+            "No real funds have moved. This form is ready to " +
+            "connect to Mobile Money, card and bank transfer once that is set up."
+        );
+
+        closeWalletModal();
+
+    });
 
 
     /* =================================================
