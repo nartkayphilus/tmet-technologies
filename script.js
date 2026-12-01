@@ -19,42 +19,6 @@ const TMET_CONFIG = {
 /* =====================================================
    2. PRODUCT DATABASE
    ---------------------------------------------------
-   HOW THIS WORKS
-   `addProduct({ name, category, description, cost, image })`
-   is the only thing you ever need to call. You give it the
-   COST price — what you pay — and `price` (what the customer
-   sees) is always calculated automatically as cost + 10%.
-   You never type a selling price yourself, so there's no
-   risk of a markup mistake.
-
-   ABOUT THE ~1,000 PRODUCTS BELOW
-   These are AI-GENERATED PLACEHOLDER LISTINGS — realistic
-   combinations of real brand names with invented model
-   numbers, specs and cost prices — built by the generator
-   functions further down, not individually hand-typed.
-   They exist so your site is fully populated and browsable
-   across all five categories today.
-
-   Before you take real customer orders:
-   - Replace cost prices with what you actually pay suppliers.
-   - Replace or remove listings for products you don't
-     actually stock.
-
-   ABOUT THE PHOTOS
-   I can't scrape or re-host exact manufacturer/retailer
-   product photos here — that's copyrighted photography
-   (Dell's, HP's, a retailer's, etc.), and using it without
-   a license is a real legal risk for your business, not
-   just a technical one. So each category below cycles
-   through a small set of free-license stock photos instead
-   of a unique photo per model — which is why pictures repeat
-   within a category.
-
-   TO GET REAL, NON-REPEATING PHOTOS:
-   Send me image URLs or files for specific products (from
-   your suppliers, or photos you take yourself) and I will
-   wire each one in as that exact product's `image` — this
-   scales to all 1,000 once you have them.
 ===================================================== */
 
 const products = (() => {
