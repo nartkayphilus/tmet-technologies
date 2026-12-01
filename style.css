@@ -2981,3 +2981,20 @@ summary {
         transition-duration: .01ms !important;
     }
 }
+     <!-- Your website content -->
+
+      <style>
+        .whatsapp-float{
+         position:fixed;
+         bottom:20px;
+         right:20px;
+         background:#25D366;
+         color:#fff;
+         padding:15px 20px;
+         border-radius:50px;
+         text-decoration:none;
+         font-weight:bold;
+         z-index:9999;
+}
+
+
