@@ -2981,20 +2981,120 @@ summary {
         transition-duration: .01ms !important;
     }
 }
-     <!-- Your website content -->
 
-      <style>
-        .whatsapp-float{
-         position:fixed;
-         bottom:20px;
-         right:20px;
-         background:#25D366;
-         color:#fff;
-         padding:15px 20px;
-         border-radius:50px;
-         text-decoration:none;
-         font-weight:bold;
-         z-index:9999;
+
+/* =====================================================
+   31. FLOATING WHATSAPP BUTTON (added on every page by script.js)
+===================================================== */
+
+.whatsapp-float {
+    position: fixed;
+    right: 20px;
+    bottom: calc(160px + env(safe-area-inset-bottom));
+    z-index: 3500;
+
+    width: 56px;
+    height: 56px;
+
+    display: grid;
+    place-items: center;
+
+    background: #25d366;
+    border-radius: 50%;
+    box-shadow: 0 8px 22px rgba(18, 140, 70, 0.4);
+
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.whatsapp-float:hover,
+.whatsapp-float:focus-visible {
+    transform: scale(1.08);
+    box-shadow: 0 10px 26px rgba(18, 140, 70, 0.55);
 }
 
 
+/* =====================================================
+   32. PRODUCT PAGING ("Show more")
+===================================================== */
+
+.product-grid .load-more-wrap {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 10px 0 20px;
+}
+
+
+/* =====================================================
+   33. SIGN-IN NOTICE AND FORM MESSAGES
+===================================================== */
+
+.account-session-bar {
+    width: 100%;
+    margin: 0 0 24px;
+    padding: 18px 22px;
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+
+    color: #17549c;
+    background: #eaf3ff;
+    border: 1px solid #d5e8ff;
+    border-radius: 14px;
+}
+
+.account-session-bar p {
+    margin: 0;
+    font-size: 14px;
+}
+
+.account-session-bar > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.auth-feedback {
+    margin: 14px 0 0;
+    padding: 12px 14px;
+    font-size: 13px;
+    border-radius: 10px;
+}
+
+.auth-feedback.error {
+    color: #a3243a;
+    background: #fdecef;
+    border: 1px solid #f7c9d1;
+}
+
+.auth-feedback.success {
+    color: #0b7a4d;
+    background: #e8f7f0;
+    border: 1px solid #bfe8d5;
+}
+
+/* Full-width fields inside the checkout form grid */
+.checkout-grid .full-width {
+    grid-column: 1 / -1;
+}
+
+.checkout-empty-message,
+.checkout-terms-note {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.back-to-cart {
+    display: inline-block;
+    margin-top: 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--blue);
+}
+
+.product-card .add-to-cart {
+    width: 100%;
+    margin-top: 6px;
+}
