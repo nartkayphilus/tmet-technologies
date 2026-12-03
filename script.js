@@ -3448,6 +3448,24 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const contactForm = $("#contact-form");
 
+    // Pre-fill from the signed-in account, if any.
+    (function prefillContact() {
+
+        const user = currentUser();
+
+        if (!user || !contactForm) return;
+
+        const fill = (selector, value) => {
+            const field = $(selector);
+            if (field && !field.value && value) field.value = value;
+        };
+
+        fill("#contact-name", user.name);
+        fill("#contact-email", user.email);
+        fill("#contact-phone", user.phone);
+
+    })();
+
     contactForm?.addEventListener("submit", function (event) {
 
         event.preventDefault();
@@ -3460,11 +3478,27 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
-        showFeedback(
-            $("#contact-feedback"),
-            "Your message form is ready, but message submission has not been connected yet.",
-            "error"
-        );
+        const value = id => ($(id)?.value || "").trim();
+
+        const message =
+            "New enquiry from the TMET Technologies website\n\n" +
+            "Name: " + value("#contact-name") + "\n" +
+            "Email: " + value("#contact-email") + "\n" +
+            "Phone: " + (value("#contact-phone") || "Not provided") + "\n" +
+            "Subject: " + value("#contact-subject") + "\n\n" +
+            value("#contact-message");
+
+        const status = $("#contact-form-status");
+
+        if (status) {
+            status.hidden = false;
+            status.textContent =
+                "Opening WhatsApp. Please tap Send there so your message reaches us.";
+            status.classList.remove("error");
+            status.classList.add("success");
+        }
+
+        sendWhatsAppMessage(message);
 
     });
 
