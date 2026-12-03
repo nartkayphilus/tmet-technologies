@@ -1,169 +1,391 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Contact TMET Technologies for customer support, product enquiries and assistance.">
+
     <title>Contact Us | TMET Technologies</title>
 
+    <meta name="description" content="Contact TMET Technologies for customer support, product enquiries and assistance.">
+    <meta name="keywords" content="TMET Technologies, contact, customer support, Ghana online store">
+    <meta name="author" content="TMET Technologies">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#071B3A">
+
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Contact Us | TMET Technologies">
+    <meta property="og:description" content="Contact TMET Technologies for customer support, product enquiries and assistance.">
+    <meta property="og:url" content="https://nartkayphilus.github.io/tmet-technologies/contact.html">
+
+    <link rel="canonical" href="https://nartkayphilus.github.io/tmet-technologies/contact.html">
     <link rel="stylesheet" href="style.css">
+
     <script src="script.js" defer></script>
 </head>
 
 <body>
 
-<header class="site-header">
-    <div class="container">
-        <a href="index.html" class="logo">TMET <span>Technologies</span></a>
+    <a href="#main-content" class="skip-link">
+        Skip to main content
+    </a>
 
-        <nav class="main-navigation">
-            <a href="index.html">Home</a>
-            <a href="products.html">Products</a>
-            <a href="categories.html">Categories</a>
-            <a href="account.html">Account</a>
-            <a href="wallet.html">Wallet</a>
-        </nav>
+    <!-- HEADER -->
 
-        <a href="cart.html" class="cart-link">My Cart</a>
-    </div>
-</header>
+    <header class="site-header">
+        <div class="container header-container">
 
-<main>
-    <section class="page-hero">
-        <div class="container">
-            <p class="eyebrow">WE ARE HERE TO HELP</p>
-            <h1>Contact TMET Technologies</h1>
-            <p>Have a question about our products or services? Get in touch with our support team.</p>
-        </div>
-    </section>
+            <a href="index.html" class="brand" aria-label="TMET Technologies Home">
+                <span class="brand-symbol">T</span>
 
-    <section class="contact-section">
-        <div class="container contact-layout">
+                <span class="brand-name">
+                    TMET
+                    <small>TECHNOLOGIES</small>
+                </span>
+            </a>
 
-            <div class="contact-information">
-                <h2>Get in Touch</h2>
-                <p>We welcome your questions, enquiries and feedback.</p>
+            <button
+                class="menu-toggle"
+                id="menu-toggle"
+                type="button"
+                aria-label="Open navigation menu"
+                aria-expanded="false"
+                aria-controls="main-navigation">
 
-                <div class="contact-card">
-                    <h3>Customer Support</h3>
-                    <p>Our support team is here to assist you with your shopping enquiries.</p>
-                </div>
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
 
-                <div class="contact-card">
-                    <h3>Product Enquiries</h3>
-                    <p>Contact us for information about computers, phones, accessories and other products.</p>
-                </div>
+            <nav class="main-navigation" id="main-navigation">
+                <a href="index.html">Home</a>
+                <a href="products.html">Products</a>
+                <a href="categories.html">Categories</a>
+                <a href="account.html">Account</a>
+                <a href="wallet.html">Wallet</a>
+            </nav>
 
-                <div class="contact-card">
-                    <h3>Orders and Delivery</h3>
-                    <p>Contact us for assistance with orders and delivery enquiries across Ghana.</p>
-                </div>
+            <div class="header-actions">
 
-                <div class="contact-card">
-                    <h3>Email</h3>
-                    <p>Official contact email coming soon.</p>
-                </div>
+                <a href="products.html" class="header-search-button" id="search-focus-button" aria-label="Search products">
+                    <span aria-hidden="true">⌕</span>
+                    Search
+                </a>
 
-                <div class="contact-card">
-                    <h3>Telephone</h3>
-                    <p>Official contact number coming soon.</p>
-                </div>
-            </div>
+                <a href="cart.html" class="cart-button">
+                    <span>My Cart</span>
+                    <span class="cart-count" id="cart-count">0</span>
+                </a>
 
-            <div class="contact-form-container">
-                <h2>Send Us a Message</h2>
-                <p>Complete the form below to prepare your enquiry.</p>
-
-                <form id="contact-form">
-                    <div class="form-group">
-                        <label for="contact-name">Full Name</label>
-                        <input type="text" id="contact-name" name="name" placeholder="Enter your full name" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="contact-email">Email Address</label>
-                        <input type="email" id="contact-email" name="email" placeholder="Enter your email" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="contact-phone">Phone Number</label>
-                        <input type="tel" id="contact-phone" name="phone" placeholder="Enter your phone number">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="contact-subject">Subject</label>
-                        <select id="contact-subject" name="subject" required>
-                            <option value="">Select an enquiry type</option>
-                            <option value="Product enquiry">Product enquiry</option>
-                            <option value="Order support">Order support</option>
-                            <option value="Delivery enquiry">Delivery enquiry</option>
-                            <option value="Payment enquiry">Payment enquiry</option>
-                            <option value="General enquiry">General enquiry</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="contact-message">Your Message</label>
-                        <textarea id="contact-message" name="message" rows="6" placeholder="Write your message here..." required></textarea>
-                    </div>
-
-                    <button type="submit" class="primary-button">Submit Enquiry</button>
-
-                    <p id="contact-form-status" role="status">
-                        The contact form is not connected to a messaging service yet.
-                    </p>
-                </form>
             </div>
 
         </div>
-    </section>
+    </header>
 
-    <section class="support-links">
-        <div class="container">
-            <h2>Explore TMET Technologies</h2>
-            <div class="support-grid">
-                <a href="products.html">Browse Products</a>
-                <a href="cart.html">View Your Cart</a>
+
+    <!-- MAIN CONTENT -->
+
+    <main id="main-content">
+
+
+        <!-- PAGE INTRODUCTION -->
+
+        <section class="page-hero">
+
+            <div class="container">
+
+                <span class="eyebrow">WE ARE HERE TO HELP</span>
+
+                <h1>Contact TMET Technologies</h1>
+
+                <p>
+                    Have a question about our products or services?
+                    Get in touch with our support team.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- CONTACT DETAILS AND FORM -->
+
+        <section class="contact-section">
+
+            <div class="container">
+
+                <div class="contact-layout">
+
+
+                    <!-- CONTACT INFORMATION -->
+                    <div class="contact-information">
+
+                        <h2>Get in Touch</h2>
+
+                        <p>
+                            We welcome your questions, enquiries and feedback.
+                        </p>
+
+                        <div class="contact-card">
+                            <h3>Chat With Us on WhatsApp</h3>
+                            <p>
+                                The fastest way to reach us:
+                                <a href="https://wa.me/233598623394" target="_blank" rel="noopener noreferrer"><strong>+233 598 623 394</strong></a>
+                            </p>
+                        </div>
+
+                        <div class="contact-card">
+                            <h3>Product Enquiries</h3>
+                            <p>
+                                Ask about computers, phones, accessories,
+                                ICT equipment and books, including stock
+                                and delivery.
+                            </p>
+                        </div>
+
+                        <div class="contact-card">
+                            <h3>Orders and Delivery</h3>
+                            <p>
+                                Contact us for help with orders and
+                                delivery enquiries across Ghana.
+                            </p>
+                        </div>
+
+                        <div class="contact-card">
+                            <h3>Email</h3>
+                            <p>Official contact email coming soon.</p>
+                        </div>
+
+                    </div>
+
+
+                    <!-- CONTACT FORM -->
+                    <div class="contact-form-container">
+
+                        <h2>Send Us a Message</h2>
+
+                        <p>
+                            Complete the form below. Tapping Send opens
+                            WhatsApp with your message ready to send to us.
+                        </p>
+
+                        <form id="contact-form">
+
+                            <div class="form-group">
+                                <label for="contact-name">Full Name</label>
+                                <input
+                                    type="text"
+                                    id="contact-name"
+                                    name="name"
+                                    placeholder="Enter your full name"
+                                    autocomplete="name"
+                                    required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="contact-email">Email Address</label>
+                                <input
+                                    type="email"
+                                    id="contact-email"
+                                    name="email"
+                                    placeholder="Enter your email"
+                                    autocomplete="email"
+                                    required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="contact-phone">Phone Number</label>
+                                <input
+                                    type="tel"
+                                    id="contact-phone"
+                                    name="phone"
+                                    placeholder="Enter your phone number"
+                                    autocomplete="tel">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="contact-subject">Subject</label>
+                                <select id="contact-subject" name="subject" required>
+                                    <option value="">Select an enquiry type</option>
+                                    <option value="Product enquiry">Product enquiry</option>
+                                    <option value="Order support">Order support</option>
+                                    <option value="Delivery enquiry">Delivery enquiry</option>
+                                    <option value="Payment enquiry">Payment enquiry</option>
+                                    <option value="General enquiry">General enquiry</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="contact-message">Your Message</label>
+                                <textarea
+                                    id="contact-message"
+                                    name="message"
+                                    rows="6"
+                                    placeholder="Write your message here..."
+                                    required></textarea>
+                            </div>
+
+                            <button type="submit" class="button button-primary">
+                                Send via WhatsApp
+                            </button>
+
+                            <p id="contact-form-status" class="auth-feedback" role="status" hidden></p>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- QUICK LINKS -->
+
+        <section class="section-padding">
+
+            <div class="container">
+
+                <div class="section-heading">
+
+                    <span class="eyebrow">KEEP EXPLORING</span>
+
+                    <h2>
+                        Explore
+                        <span>TMET Technologies.</span>
+                    </h2>
+
+                </div>
+
+                <div class="support-grid">
+                    <a href="products.html">Browse Products</a>
+                    <a href="cart.html">View Your Cart</a>
+                    <a href="checkout.html">Checkout</a>
+                    <a href="account.html">Your Account</a>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FIXED BOTTOM NAVIGATION -->
+    <!-- IMPORTANT: Keep this navigation on every website page. -->
+
+    <nav class="bottom-navigation" aria-label="Main navigation">
+
+        <a href="index.html" class="bottom-nav-item">
+            <span class="bottom-nav-icon" aria-hidden="true">⌂</span>
+            <span>Home</span>
+        </a>
+
+        <a href="products.html" class="bottom-nav-item">
+            <span class="bottom-nav-icon" aria-hidden="true">▣</span>
+            <span>Products</span>
+        </a>
+
+        <a href="categories.html" class="bottom-nav-item">
+            <span class="bottom-nav-icon" aria-hidden="true">▦</span>
+            <span>Categories</span>
+        </a>
+
+        <a href="account.html" class="bottom-nav-item">
+            <span class="bottom-nav-icon" aria-hidden="true">♙</span>
+            <span>Account</span>
+        </a>
+
+        <a href="wallet.html" class="bottom-nav-item">
+            <span class="bottom-nav-icon" aria-hidden="true">₵</span>
+            <span>Wallet</span>
+        </a>
+
+    </nav>
+
+
+    <!-- FOOTER -->
+
+    <footer class="site-footer">
+
+        <div class="container footer-container">
+
+            <div class="footer-brand">
+
+                <a href="index.html" class="brand">
+                    <span class="brand-symbol">T</span>
+
+                    <span class="brand-name">
+                        TMET
+                        <small>TECHNOLOGIES</small>
+                    </span>
+                </a>
+
+                <p>
+                    Your online destination for computers,
+                    phones, accessories, ICT equipment,
+                    books and more.
+                </p>
+
+            </div>
+
+
+            <div class="footer-links">
+
+                <h3>Explore</h3>
+
+                <a href="index.html">Home</a>
+                <a href="products.html">Products</a>
+                <a href="categories.html">Categories</a>
+                <a href="cart.html">Shopping Cart</a>
+
+            </div>
+
+
+            <div class="footer-links">
+
+                <h3>Customer Services</h3>
+
+                <a href="account.html">My Account</a>
+                <a href="wallet.html">Shopping Wallet</a>
                 <a href="checkout.html">Checkout</a>
-                <a href="account.html">Your Account</a>
+                <a href="contact.html">Contact Us</a>
+
             </div>
-        </div>
-    </section>
-</main>
 
-<footer class="site-footer">
-    <div class="container">
-        <p>&copy; <span id="current-year">2026</span> TMET Technologies. All rights reserved.</p>
-        <div>
-            <a href="index.html">Home</a>
-            <a href="products.html">Products</a>
-            <a href="contact.html">Contact</a>
-        </div>
-    </div>
-</footer>
 
-<nav class="bottom-navigation" aria-label="Main navigation">
-    <a href="index.html" class="bottom-nav-item">
-        <span class="bottom-nav-icon">⌂</span>
-        <span>Home</span>
-    </a>
-    <a href="products.html" class="bottom-nav-item">
-        <span class="bottom-nav-icon">▣</span>
-        <span>Products</span>
-    </a>
-    <a href="categories.html" class="bottom-nav-item">
-        <span class="bottom-nav-icon">☷</span>
-        <span>Categories</span>
-    </a>
-    <a href="account.html" class="bottom-nav-item">
-        <span class="bottom-nav-icon">♙</span>
-        <span>Account</span>
-    </a>
-    <a href="wallet.html" class="bottom-nav-item">
-        <span class="bottom-nav-icon">▤</span>
-        <span>Wallet</span>
-    </a>
-</nav>
+            <div class="footer-links">
+
+                <h3>Business</h3>
+
+                <a href="products.html">Our Store</a>
+                <a href="contact.html">Business Enquiries</a>
+
+            </div>
+
+        </div>
+
+
+        <div class="footer-bottom">
+
+            <div class="container">
+
+                <p>
+                    © <span id="current-year">2026</span>
+                    TMET Technologies. All rights reserved.
+                </p>
+
+                <p>
+                    Technology. Products. Possibilities.
+                </p>
+
+            </div>
+
+        </div>
+
+    </footer>
 
 </body>
 </html>
