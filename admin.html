@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Area | TMET Technologies</title>
+
+    <meta name="description" content="Store owner area for TMET Technologies.">
+    <meta name="keywords" content="TMET Technologies, account, Ghana online store">
+    <meta name="author" content="TMET Technologies">
+    <meta name="robots" content="noindex, follow">
+    <meta name="theme-color" content="#071B3A">
+
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Admin Area | TMET Technologies">
+    <meta property="og:description" content="Store owner area for TMET Technologies.">
+    <meta property="og:url" content="https://nartkayphilus.github.io/tmet-technologies/admin.html">
+
+    <link rel="canonical" href="https://nartkayphilus.github.io/tmet-technologies/admin.html">
+    <link rel="stylesheet" href="style.css">
+
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+    <a href="#main-content" class="skip-link">
+        Skip to main content
+    </a>
+
+    <!-- HEADER -->
+
+    <header class="site-header">
+        <div class="container header-container">
+
+            <a href="index.html" class="brand" aria-label="TMET Technologies Home">
+                <span class="brand-symbol">T</span>
+
+                <span class="brand-name">
+                    TMET
+                    <small>TECHNOLOGIES</small>
+                </span>
+            </a>
+
+            <button
+                class="menu-toggle"
+                id="menu-toggle"
+                type="button"
+                aria-label="Open navigation menu"
+                aria-expanded="false"
+                aria-controls="main-navigation">
+
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <nav class="main-navigation" id="main-navigation">
+                <a href="index.html">Home</a>
+                <a href="products.html">Products</a>
+                <a href="categories.html">Categories</a>
+                <a href="account.html">Account</a>
+                <a href="wallet.html">Wallet</a>
+            </nav>
+
+            <div class="header-actions">
+
+                <a href="products.html" class="header-search-button" id="search-focus-button" aria-label="Search products">
+                    <span aria-hidden="true">⌕</span>
+                    Search
+                </a>
+
+                <a href="cart.html" class="cart-button">
+                    <span>My Cart</span>
+                    <span class="cart-count" id="cart-count">0</span>
+                </a>
+
+            </div>
+
+        </div>
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main id="main-content">
+
+
+        <section class="page-hero">
+            <div class="container">
+                <span class="eyebrow">STORE OWNER</span>
+                <h1>Admin Area</h1>
+                <p>Prices, margins and customers at a glance. Visible only after admin sign-in.</p>
+            </div>
+        </section>
+
+        <section class="account-section" id="admin-gate">
+            <div class="container">
+                <div class="account-layout account-layout-single">
+
+                    <div class="account-card" id="admin-setup-box">
+                        <span class="eyebrow">FIRST TIME</span>
+                        <h2>Set Up Admin Access</h2>
+                        <p>Create the admin login for this browser. You only do this once.</p>
+                        <form id="admin-setup-form">
+                            <div class="form-group">
+                                <label for="admin-setup-email">Admin Email</label>
+                                <input type="email" id="admin-setup-email" placeholder="Your email address" autocomplete="email" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="admin-setup-password">Admin Password</label>
+                                <input type="password" id="admin-setup-password" name="admin-setup-password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="admin-setup-confirm">Confirm Password</label>
+                                <input type="password" id="admin-setup-confirm" name="admin-setup-confirm" placeholder="Confirm password" autocomplete="new-password" minlength="8" required>
+                            </div>
+                            <button type="submit" class="button button-primary">Create Admin Login</button>
+                        </form>
+                    </div>
+
+                    <div class="account-card" id="admin-login-box" hidden>
+                        <span class="eyebrow">STORE OWNER</span>
+                        <h2>Admin Sign In</h2>
+                        <p>Enter your admin email and password.</p>
+                        <form id="admin-login-form">
+                            <div class="form-group">
+                                <label for="admin-login-email">Admin Email</label>
+                                <input type="email" id="admin-login-email" placeholder="Your admin email" autocomplete="email" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="admin-login-password">Password</label>
+                                <input type="password" id="admin-login-password" placeholder="Your admin password" autocomplete="current-password" required>
+                            </div>
+                            <button type="submit" class="button button-primary">Sign In as Admin</button>
+                        </form>
+                        <small>Forgot the admin password? <button type="button" class="link-button" id="admin-reset">Reset admin access on this browser</button></small>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <section class="account-section" id="admin-panel" hidden>
+            <div class="container">
+
+                <div class="account-session-bar">
+                    <p>You are signed in as <strong>admin</strong>. Product cards on the Products page now also show cost and profit.</p>
+                    <div>
+                        <a href="products.html" class="button button-primary">View Products</a>
+                        <button type="button" class="button secondary-button" id="admin-signout">Sign Out</button>
+                    </div>
+                </div>
+
+                <div class="admin-stats" id="admin-stats"></div>
+
+                <div class="admin-block">
+                    <h2>Price List</h2>
+                    <p class="admin-note" id="admin-products-note"></p>
+                    <div class="admin-tools">
+                        <input type="search" id="admin-search" placeholder="Search products">
+                        <select id="admin-category">
+                            <option value="all">All categories</option>
+                            <option value="phones">Phones</option>
+                            <option value="computers">Computers</option>
+                            <option value="accessories">Accessories</option>
+                            <option value="ict-equipment">ICT equipment</option>
+                            <option value="books">Books</option>
+                        </select>
+                        <button type="button" class="button secondary-button" id="admin-export">Download price list (CSV)</button>
+                    </div>
+                    <div class="admin-table-wrap">
+                        <table class="admin-table">
+                            <thead><tr><th>Product</th><th>Category</th><th>Cost</th><th>Selling price</th><th>Profit</th></tr></thead>
+                            <tbody id="admin-products-body"></tbody>
+                        </table>
+                    </div>
+                    <button type="button" class="button secondary-button" id="admin-more">Show more</button>
+                </div>
+
+                <div class="admin-block">
+                    <h2>Customers on This Device</h2>
+                    <p class="admin-note">
+                        Accounts are saved in each customer's own browser, so this list only shows accounts made on this device.
+                        Orders will appear here once payments and a database are connected.
+                    </p>
+                    <div class="admin-table-wrap">
+                        <table class="admin-table">
+                            <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th><th></th></tr></thead>
+                            <tbody id="admin-customers-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+
+    <!-- FIXED BOTTOM NAVIGATION -->
+    <!-- IMPORTANT: Keep this navigation on every website page. -->
+
+    <nav class="bottom-navigation" aria-label="Main navigation">
+
+        <a href="index.html" class="bottom-nav-item">
+            <span class="bottom-nav-icon" aria-hidden="true">⌂</span>
+            <span>Home</span>
+        </a>
+
+        <a href="products.html" class="bottom-nav-item">
+            <span class="bottom-nav-icon" aria-hidden="true">▣</span>
+            <span>Products</span>
+        </a>
+
+        <a href="categories.html" class="bottom-nav-item">
+            <span class="bottom-nav-icon" aria-hidden="true">▦</span>
+            <span>Categories</span>
+        </a>
+
+        <a href="account.html" class="bottom-nav-item">
+            <span class="bottom-nav-icon" aria-hidden="true">♙</span>
+            <span>Account</span>
+        </a>
+
+        <a href="wallet.html" class="bottom-nav-item">
+            <span class="bottom-nav-icon" aria-hidden="true">₵</span>
+            <span>Wallet</span>
+        </a>
+
+    </nav>
+
+
+    <!-- FOOTER -->
+
+    <footer class="site-footer">
+
+        <div class="container footer-container">
+
+            <div class="footer-brand">
+
+                <a href="index.html" class="brand">
+                    <span class="brand-symbol">T</span>
+
+                    <span class="brand-name">
+                        TMET
+                        <small>TECHNOLOGIES</small>
+                    </span>
+                </a>
+
+                <p>
+                    Your online destination for computers,
+                    phones, accessories, ICT equipment,
+                    books and more.
+                </p>
+
+            </div>
+
+
+            <div class="footer-links">
+
+                <h3>Explore</h3>
+
+                <a href="index.html">Home</a>
+                <a href="products.html">Products</a>
+                <a href="categories.html">Categories</a>
+                <a href="cart.html">Shopping Cart</a>
+
+            </div>
+
+
+            <div class="footer-links">
+
+                <h3>Customer Services</h3>
+
+                <a href="account.html">My Account</a>
+                <a href="wallet.html">Shopping Wallet</a>
+                <a href="checkout.html">Checkout</a>
+                <a href="contact.html">Contact Us</a>
+
+            </div>
+
+
+            <div class="footer-links">
+
+                <h3>Business</h3>
+
+                <a href="products.html">Our Store</a>
+                <a href="contact.html">Business Enquiries</a>
+
+            </div>
+
+        </div>
+
+
+        <div class="footer-bottom">
+
+            <div class="container">
+
+                <p>
+                    © <span id="current-year">2026</span>
+                    TMET Technologies. All rights reserved.
+                </p>
+
+                <p>
+                    Technology. Products. Possibilities.
+                </p>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+</body>
+</html>
