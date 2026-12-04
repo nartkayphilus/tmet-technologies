@@ -5,17 +5,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>My Account | TMET Technologies</title>
+    <title>Sign In | TMET Technologies</title>
 
-    <meta name="description" content="Access your TMET Technologies customer account, manage your profile and view your shopping activities.">
-    <meta name="keywords" content="TMET Technologies, customer account, sign in, register, Ghana online store">
+    <meta name="description" content="Sign in to your TMET Technologies customer account.">
+    <meta name="keywords" content="TMET Technologies, account, Ghana online store">
     <meta name="author" content="TMET Technologies">
     <meta name="robots" content="index, follow">
     <meta name="theme-color" content="#071B3A">
 
     <meta property="og:type" content="website">
-    <meta property="og:title" content="My Account | TMET Technologies">
-    <meta property="og:description" content="Access your TMET Technologies customer account, manage your profile and view your shopping activities.">
+    <meta property="og:title" content="Sign In | TMET Technologies">
+    <meta property="og:description" content="Sign in to your TMET Technologies customer account.">
     <meta property="og:url" content="https://nartkayphilus.github.io/tmet-technologies/account.html">
 
     <link rel="canonical" href="https://nartkayphilus.github.io/tmet-technologies/account.html">
@@ -88,259 +88,61 @@
     <main id="main-content">
 
 
-        <!-- ACCOUNT INTRODUCTION -->
-
         <section class="page-hero">
-
             <div class="container">
-
                 <span class="eyebrow">CUSTOMER ACCOUNT</span>
-
-                <h1>Welcome to Your Account</h1>
-
-                <p>
-                    Sign in to access your customer account or create
-                    a new account to get started with TMET Technologies.
-                </p>
-
+                <h1>Sign In to Your Account</h1>
+                <p>Sign in with your TMET account to shop, checkout and use your wallet.</p>
             </div>
-
         </section>
 
-
-        <!-- ACCOUNT SECTION -->
-
         <section class="account-section">
-
             <div class="container">
+                <div class="account-layout account-layout-single">
 
-                <div class="account-layout">
-
-
-                    <!-- SIGN IN -->
                     <div class="account-card">
 
                         <span class="eyebrow">EXISTING CUSTOMERS</span>
-
                         <h2>Sign In</h2>
-
-                        <p>
-                            Already have an account?
-                            Enter your details below.
-                        </p>
-
+                        <p>Enter the email address and password of your account.</p>
 
                         <form id="login-form">
 
                             <div class="form-group">
-
-                                <label for="login-email">
-                                    Email Address
-                                </label>
-
-                                <input
-                                    type="email"
-                                    id="login-email"
-                                    name="email"
+                                <label for="login-email">Email Address</label>
+                                <input type="email" id="login-email" name="email"
                                     placeholder="Enter your email address"
-                                    autocomplete="email"
-                                    required>
-
+                                    autocomplete="email" required>
                             </div>
-
 
                             <div class="form-group">
-
-                                <label for="login-password">
-                                    Password
-                                </label>
-
-                                <input
-                                    type="password"
-                                    id="login-password"
-                                    name="password"
+                                <label for="login-password">Password</label>
+                                <input type="password" id="login-password" name="password"
                                     placeholder="Enter your password"
-                                    autocomplete="current-password"
-                                    required>
-
+                                    autocomplete="current-password" required>
                             </div>
-
 
                             <div class="account-form-options">
-
-                                <label class="remember-option">
-
-                                    <input type="checkbox" name="remember">
-
-                                    Remember me
-
-                                </label>
-
-                                <a href="#forgot-password">
-                                    Forgot password?
-                                </a>
-
+                                <span></span>
+                                <a href="forgot-password.html">Forgot password?</a>
                             </div>
 
-
-                            <button type="submit" class="button button-primary">
-                                Sign In
-                            </button>
-
-                            <small>
-                                Account sign-in will be activated
-                                after secure backend integration.
-                            </small>
+                            <button type="submit" class="button button-primary">Sign In</button>
 
                         </form>
 
-                    </div>
-
-
-                    <!-- REGISTRATION -->
-                    <div class="account-card">
-
-                        <span class="eyebrow">NEW CUSTOMERS</span>
-
-                        <h2>Create an Account</h2>
-
-                        <p>
-                            Join TMET Technologies and create
-                            your customer profile.
-                        </p>
-
-
-                        <form id="register-form">
-
-                            <div class="form-group">
-
-                                <label for="register-name">
-                                    Full Name
-                                </label>
-
-                                <input
-                                    type="text"
-                                    id="register-name"
-                                    name="full-name"
-                                    placeholder="Enter your full name"
-                                    autocomplete="name"
-                                    required>
-
-                            </div>
-
-
-                            <div class="form-group">
-
-                                <label for="register-email">
-                                    Email Address
-                                </label>
-
-                                <input
-                                    type="email"
-                                    id="register-email"
-                                    name="email"
-                                    placeholder="Enter your email address"
-                                    autocomplete="email"
-                                    required>
-
-                            </div>
-
-
-                            <div class="form-group">
-
-                                <label for="register-phone">
-                                    Phone Number
-                                </label>
-
-                                <input
-                                    type="tel"
-                                    id="register-phone"
-                                    name="phone"
-                                    placeholder="Enter your phone number"
-                                    autocomplete="tel"
-                                    required>
-
-                            </div>
-
-
-                            <div class="form-group">
-
-                                <label for="register-password">
-                                    Create Password
-                                </label>
-
-                                <input
-                                    type="password"
-                                    id="register-password"
-                                    name="password"
-                                    placeholder="Create a password"
-                                    autocomplete="new-password"
-                                    minlength="8"
-                                    required>
-
-                            </div>
-
-
-                            <div class="form-group">
-
-                                <label for="confirm-password">
-                                    Confirm Password
-                                </label>
-
-                                <input
-                                    type="password"
-                                    id="confirm-password"
-                                    name="confirm-password"
-                                    placeholder="Confirm your password"
-                                    autocomplete="new-password"
-                                    minlength="8"
-                                    required>
-
-                            </div>
-
-
-                            <div class="form-group">
-
-                                <label for="register-country">
-                                    Country
-                                </label>
-
-                                <select id="register-country" name="country" required>
-                                    <option value="GH" selected>Ghana</option>
-                                </select>
-
-                            </div>
-
-
-                            <label class="terms-option">
-
-                                <input type="checkbox" name="terms" required>
-
-                                I agree to the terms and conditions
-                                of TMET Technologies.
-
-                            </label>
-
-
-                            <button type="submit" class="button button-primary">
-                                Create Account
-                            </button>
-
-                            <small>
-                                Customer registration will be activated
-                                after secure backend integration.
-                            </small>
-
-                        </form>
+                        <div class="auth-switch">
+                            <span>Don't have an account yet?</span>
+                            <a href="signup.html" id="create-account-link" class="button secondary-button">
+                                Create an Account
+                            </a>
+                        </div>
 
                     </div>
 
                 </div>
-
             </div>
-
         </section>
-
 
         <!-- CUSTOMER ACCOUNT FEATURES -->
 
@@ -413,34 +215,16 @@
         </section>
 
 
-        <!-- CUSTOMER SUPPORT -->
-
+        
         <section class="contact-section section-padding">
-
             <div class="container">
-
                 <div class="delivery-notice">
-
                     <span class="eyebrow">WE'RE HERE TO HELP</span>
-
-                    <h2>
-                        Need
-                        <span>Assistance?</span>
-                    </h2>
-
-                    <p>
-                        Contact our customer support team
-                        if you need help with your account.
-                    </p>
-
-                    <a href="contact.html" class="button button-primary">
-                        Contact Support →
-                    </a>
-
+                    <h2>Need <span>Assistance?</span></h2>
+                    <p>Contact our customer support team if you need help with your account.</p>
+                    <a href="contact.html" class="button button-primary">Contact Support →</a>
                 </div>
-
             </div>
-
         </section>
 
     </main>
