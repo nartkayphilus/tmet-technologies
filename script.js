@@ -2486,7 +2486,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function addWhatsAppFloat() {
 
-        if ($(".whatsapp-float") || !isValidWhatsAppNumber()) return;
+        if (!isValidWhatsAppNumber()) return;
+
+        // Replace any hand-written WhatsApp link in a page with the
+        // standard button, so there is only ever one, set from TMET_CONFIG.
+        $$(".whatsapp-float").forEach(existing => existing.remove());
 
         const digits = TMET_CONFIG.whatsappNumber.replace(/\D/g, "");
 
@@ -2556,7 +2560,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (
         requestedCategory &&
-        /^[a-z0-9-]+$/i.test(requestedCategory)
+        ["computers", "phones", "accessories", "ict-equipment", "books"]
+            .includes(requestedCategory.toLowerCase())
     ) {
         activeCategory = requestedCategory.toLowerCase();
     }
