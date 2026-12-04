@@ -5,82 +5,99 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+
     <title>Checkout | TMET Technologies</title>
 
     <meta name="description" content="Complete your order, provide delivery information and select a payment method at TMET Technologies.">
+    <meta name="keywords" content="TMET Technologies, checkout, Ghana online store">
+    <meta name="author" content="TMET Technologies">
+    <meta name="robots" content="noindex, follow">
+    <meta name="theme-color" content="#071B3A">
 
-    <meta name="theme-color" content="#071a35">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Checkout | TMET Technologies">
+    <meta property="og:description" content="Complete your order, provide delivery information and select a payment method at TMET Technologies.">
+    <meta property="og:url" content="https://nartkayphilus.github.io/tmet-technologies/checkout.html">
 
+    <link rel="canonical" href="https://nartkayphilus.github.io/tmet-technologies/checkout.html">
     <link rel="stylesheet" href="style.css">
+
     <script src="script.js" defer></script>
 </head>
 
 <body>
 
-    <!-- ANNOUNCEMENT BAR -->
-    <div class="announcement-bar">
-        <p>Welcome to TMET Technologies. Your trusted technology store.</p>
-    </div>
-
+    <a href="#main-content" class="skip-link">
+        Skip to main content
+    </a>
 
     <!-- HEADER -->
+
     <header class="site-header">
+        <div class="container header-container">
 
-        <div class="header-container">
+            <a href="index.html" class="brand" aria-label="TMET Technologies Home">
+                <span class="brand-symbol">T</span>
 
-            <a href="index.html" class="brand">
-                <span class="brand-name">TMET</span>
-                <span class="brand-tagline">TECHNOLOGIES</span>
+                <span class="brand-name">
+                    TMET
+                    <small>TECHNOLOGIES</small>
+                </span>
             </a>
 
             <button
                 class="menu-toggle"
                 id="menu-toggle"
+                type="button"
                 aria-label="Open navigation menu"
                 aria-expanded="false"
-            >
+                aria-controls="main-navigation">
+
                 <span></span>
                 <span></span>
                 <span></span>
             </button>
 
             <nav class="main-navigation" id="main-navigation">
-
                 <a href="index.html">Home</a>
                 <a href="products.html">Products</a>
                 <a href="categories.html">Categories</a>
                 <a href="account.html">Account</a>
                 <a href="wallet.html">Wallet</a>
-
             </nav>
 
             <div class="header-actions">
 
-                <a href="products.html" class="search-focus-button">
+                <a href="products.html" class="header-search-button" id="search-focus-button" aria-label="Search products">
+                    <span aria-hidden="true">⌕</span>
                     Search
                 </a>
 
                 <a href="cart.html" class="cart-button">
-                    Cart
-                    <span id="cart-count">0</span>
+                    <span>My Cart</span>
+                    <span class="cart-count" id="cart-count">0</span>
                 </a>
 
             </div>
 
         </div>
-
     </header>
 
 
     <!-- MAIN CONTENT -->
-    <main>
+
+    <main id="main-content">
+
 
         <!-- PAGE INTRODUCTION -->
+
         <section class="page-hero">
 
             <div class="container">
 
-                <p class="section-label">COMPLETE YOUR PURCHASE</p>
+                <span class="eyebrow">COMPLETE YOUR PURCHASE</span>
 
                 <h1>Checkout</h1>
 
@@ -95,7 +112,8 @@
 
 
         <!-- CHECKOUT SECTION -->
-        <section class="checkout-section">
+
+        <section class="checkout-section section-padding">
 
             <div class="container">
 
@@ -105,29 +123,23 @@
 
 
                         <!-- CUSTOMER INFORMATION -->
-                        <div class="checkout-main">
+                        <div class="checkout-form">
 
 
                             <!-- CONTACT DETAILS -->
                             <div class="checkout-card">
 
-                                <div class="checkout-card-heading">
+                                <span class="eyebrow">STEP 01</span>
 
-                                    <span class="checkout-step">01</span>
+                                <h2>Contact Information</h2>
 
-                                    <div>
-                                        <h2>Contact Information</h2>
-
-                                        <p>
-                                            Enter the details we can
-                                            use to contact you.
-                                        </p>
-                                    </div>
-
-                                </div>
+                                <p>
+                                    Enter the details we can
+                                    use to contact you.
+                                </p>
 
 
-                                <div class="form-grid">
+                                <div class="checkout-grid">
 
                                     <div class="form-group">
 
@@ -141,8 +153,7 @@
                                             name="first-name"
                                             placeholder="First name"
                                             autocomplete="given-name"
-                                            required
-                                        >
+                                            required>
 
                                     </div>
 
@@ -159,8 +170,7 @@
                                             name="last-name"
                                             placeholder="Last name"
                                             autocomplete="family-name"
-                                            required
-                                        >
+                                            required>
 
                                     </div>
 
@@ -177,8 +187,7 @@
                                             name="email"
                                             placeholder="example@email.com"
                                             autocomplete="email"
-                                            required
-                                        >
+                                            required>
 
                                     </div>
 
@@ -195,8 +204,7 @@
                                             name="phone"
                                             placeholder="Enter phone number"
                                             autocomplete="tel"
-                                            required
-                                        >
+                                            required>
 
                                     </div>
 
@@ -208,23 +216,17 @@
                             <!-- DELIVERY ADDRESS -->
                             <div class="checkout-card">
 
-                                <div class="checkout-card-heading">
+                                <span class="eyebrow">STEP 02</span>
 
-                                    <span class="checkout-step">02</span>
+                                <h2>Delivery Address</h2>
 
-                                    <div>
-                                        <h2>Delivery Address</h2>
-
-                                        <p>
-                                            Where should we deliver
-                                            your order?
-                                        </p>
-                                    </div>
-
-                                </div>
+                                <p>
+                                    Where should we deliver
+                                    your order?
+                                </p>
 
 
-                                <div class="form-grid">
+                                <div class="checkout-grid">
 
                                     <div class="form-group full-width">
 
@@ -238,8 +240,7 @@
                                             name="address"
                                             placeholder="House number, street name or location"
                                             autocomplete="street-address"
-                                            required
-                                        >
+                                            required>
 
                                     </div>
 
@@ -256,8 +257,7 @@
                                             name="city"
                                             placeholder="Enter your city or town"
                                             autocomplete="address-level2"
-                                            required
-                                        >
+                                            required>
 
                                     </div>
 
@@ -268,15 +268,9 @@
                                             Region
                                         </label>
 
-                                        <select
-                                            id="delivery-region"
-                                            name="region"
-                                            required
-                                        >
+                                        <select id="delivery-region" name="region" required>
 
-                                            <option value="">
-                                                Select your region
-                                            </option>
+                                            <option value="">Select your region</option>
 
                                             <option>Greater Accra</option>
                                             <option>Ashanti</option>
@@ -310,8 +304,7 @@
                                             type="text"
                                             id="delivery-landmark"
                                             name="landmark"
-                                            placeholder="A nearby landmark to help locate you"
-                                        >
+                                            placeholder="A nearby landmark to help locate you">
 
                                     </div>
 
@@ -326,8 +319,7 @@
                                             id="delivery-instructions"
                                             name="instructions"
                                             rows="3"
-                                            placeholder="Any additional directions for the delivery team?"
-                                        ></textarea>
+                                            placeholder="Any additional directions for the delivery team?"></textarea>
 
                                     </div>
 
@@ -339,70 +331,52 @@
                             <!-- DELIVERY METHOD -->
                             <div class="checkout-card">
 
-                                <div class="checkout-card-heading">
+                                <span class="eyebrow">STEP 03</span>
 
-                                    <span class="checkout-step">03</span>
+                                <h2>Delivery Method</h2>
 
-                                    <div>
-                                        <h2>Delivery Method</h2>
-
-                                        <p>
-                                            Select your preferred
-                                            delivery arrangement.
-                                        </p>
-                                    </div>
-
-                                </div>
+                                <p>
+                                    Select your preferred
+                                    delivery arrangement.
+                                </p>
 
 
-                                <div class="delivery-option-list">
+                                <label class="radio-option">
 
-                                    <label class="delivery-option">
+                                    <input
+                                        type="radio"
+                                        name="delivery-method"
+                                        value="standard"
+                                        required>
 
-                                        <input
-                                            type="radio"
-                                            name="delivery-method"
-                                            value="standard"
-                                            required
-                                        >
+                                    <span>
+                                        <strong>Standard Delivery</strong><br>
+                                        <small>
+                                            Delivery fee and estimated
+                                            arrival will be confirmed
+                                            based on your location.
+                                        </small>
+                                    </span>
 
-                                        <span class="delivery-option-content">
-
-                                            <strong>Standard Delivery</strong>
-
-                                            <small>
-                                                Delivery fee and estimated
-                                                arrival will be confirmed
-                                                based on your location.
-                                            </small>
-
-                                        </span>
-
-                                    </label>
+                                </label>
 
 
-                                    <label class="delivery-option">
+                                <label class="radio-option">
 
-                                        <input
-                                            type="radio"
-                                            name="delivery-method"
-                                            value="express"
-                                        >
+                                    <input
+                                        type="radio"
+                                        name="delivery-method"
+                                        value="express">
 
-                                        <span class="delivery-option-content">
+                                    <span>
+                                        <strong>Express Delivery</strong><br>
+                                        <small>
+                                            Subject to availability
+                                            in your location.
+                                        </small>
+                                    </span>
 
-                                            <strong>Express Delivery</strong>
-
-                                            <small>
-                                                Subject to availability
-                                                in your location.
-                                            </small>
-
-                                        </span>
-
-                                    </label>
-
-                                </div>
+                                </label>
 
                             </div>
 
@@ -410,99 +384,77 @@
                             <!-- PAYMENT METHOD -->
                             <div class="checkout-card">
 
-                                <div class="checkout-card-heading">
+                                <span class="eyebrow">STEP 04</span>
 
-                                    <span class="checkout-step">04</span>
+                                <h2>Payment Method</h2>
 
-                                    <div>
-                                        <h2>Payment Method</h2>
-
-                                        <p>
-                                            Choose how you would like
-                                            to pay for your order.
-                                        </p>
-                                    </div>
-
-                                </div>
+                                <p>
+                                    Choose how you would like
+                                    to pay for your order.
+                                </p>
 
 
-                                <div class="payment-option-list">
+                                <label class="radio-option">
+
+                                    <input
+                                        type="radio"
+                                        name="payment-method"
+                                        value="wallet"
+                                        required>
+
+                                    <span>
+                                        <strong>TMET Wallet</strong><br>
+                                        <small>
+                                            Pay using your available
+                                            TMET wallet balance.
+                                        </small>
+                                    </span>
+
+                                </label>
 
 
-                                    <label class="payment-option">
+                                <label class="radio-option">
 
-                                        <input
-                                            type="radio"
-                                            name="payment-method"
-                                            value="wallet"
-                                            required
-                                        >
+                                    <input
+                                        type="radio"
+                                        name="payment-method"
+                                        value="mobile-money">
 
-                                        <span class="payment-option-content">
+                                    <span>
+                                        <strong>Mobile Money</strong><br>
+                                        <small>
+                                            Pay using a supported
+                                            mobile money service.
+                                        </small>
+                                    </span>
 
-                                            <strong>TMET Wallet</strong>
-
-                                            <small>
-                                                Pay using your available
-                                                TMET wallet balance.
-                                            </small>
-
-                                        </span>
-
-                                    </label>
+                                </label>
 
 
-                                    <label class="payment-option">
+                                <label class="radio-option">
 
-                                        <input
-                                            type="radio"
-                                            name="payment-method"
-                                            value="mobile-money"
-                                        >
+                                    <input
+                                        type="radio"
+                                        name="payment-method"
+                                        value="card">
 
-                                        <span class="payment-option-content">
+                                    <span>
+                                        <strong>Bank Card</strong><br>
+                                        <small>
+                                            Pay using a supported
+                                            debit or credit card.
+                                        </small>
+                                    </span>
 
-                                            <strong>Mobile Money</strong>
-
-                                            <small>
-                                                Pay using a supported
-                                                mobile money service.
-                                            </small>
-
-                                        </span>
-
-                                    </label>
+                                </label>
 
 
-                                    <label class="payment-option">
-
-                                        <input
-                                            type="radio"
-                                            name="payment-method"
-                                            value="card"
-                                        >
-
-                                        <span class="payment-option-content">
-
-                                            <strong>Bank Card</strong>
-
-                                            <small>
-                                                Pay using a supported
-                                                debit or credit card.
-                                            </small>
-
-                                        </span>
-
-                                    </label>
-
-                                </div>
-
-
-                                <p class="payment-security-note">
+                                <p class="notice">
                                     Payment options will be activated
                                     after secure payment integration.
                                     Never enter your card details
                                     on this page yet.
+                                    <a href="security.html">Read our safety tips</a>.
                                 </p>
 
                             </div>
@@ -514,7 +466,7 @@
                         <!-- ORDER SUMMARY -->
                         <aside class="checkout-summary-card">
 
-                            <h2>Your Order</h2>
+                            <h3>Your Order</h3>
 
                             <div id="checkout-order-items">
 
@@ -526,50 +478,25 @@
                             </div>
 
 
-                            <div class="checkout-summary-divider"></div>
-
-
                             <div class="checkout-summary-row">
-
                                 <span>Subtotal</span>
-
-                                <strong id="checkout-subtotal">
-                                    GHS 0.00
-                                </strong>
-
+                                <strong id="checkout-subtotal">GHS 0.00</strong>
                             </div>
 
 
                             <div class="checkout-summary-row">
-
                                 <span>Delivery Fee</span>
-
-                                <strong id="checkout-delivery-fee">
-                                    To be confirmed
-                                </strong>
-
+                                <strong id="checkout-delivery-fee">To be confirmed</strong>
                             </div>
 
 
-                            <div class="checkout-summary-divider"></div>
-
-
-                            <div class="checkout-summary-total">
-
+                            <div class="checkout-summary-row checkout-summary-total">
                                 <span>Total</span>
-
-                                <strong id="checkout-total">
-                                    GHS 0.00
-                                </strong>
-
+                                <strong id="checkout-total">GHS 0.00</strong>
                             </div>
 
 
-                            <button
-                                type="submit"
-                                class="primary-button checkout-place-order"
-                                disabled
-                            >
+                            <button type="submit" class="button button-primary">
                                 Place Order
                             </button>
 
@@ -582,7 +509,7 @@
 
 
                             <a href="cart.html" class="back-to-cart">
-                                Return to Shopping Cart
+                                ← Return to Shopping Cart
                             </a>
 
                         </aside>
@@ -598,21 +525,27 @@
 
 
         <!-- CUSTOMER SUPPORT -->
-        <section class="shopping-support">
+
+        <section class="contact-section section-padding">
 
             <div class="container">
 
-                <div class="support-content">
+                <div class="delivery-notice">
 
-                    <h2>Need Help Completing Your Order?</h2>
+                    <span class="eyebrow">WE'RE HERE TO HELP</span>
+
+                    <h2>
+                        Need Help Completing
+                        <span>Your Order?</span>
+                    </h2>
 
                     <p>
                         Contact our team if you need assistance
                         with checkout or delivery information.
                     </p>
 
-                    <a href="contact.html" class="primary-button">
-                        Contact Support
+                    <a href="contact.html" class="button button-primary">
+                        Contact Support →
                     </a>
 
                 </div>
@@ -624,59 +557,120 @@
     </main>
 
 
+    <!-- FIXED BOTTOM NAVIGATION -->
+    <!-- IMPORTANT: Keep this navigation on every website page. -->
+
+    <nav class="bottom-navigation" aria-label="Main navigation">
+
+        <a href="index.html" class="bottom-nav-item">
+            <span class="bottom-nav-icon" aria-hidden="true">⌂</span>
+            <span>Home</span>
+        </a>
+
+        <a href="products.html" class="bottom-nav-item">
+            <span class="bottom-nav-icon" aria-hidden="true">▣</span>
+            <span>Products</span>
+        </a>
+
+        <a href="categories.html" class="bottom-nav-item">
+            <span class="bottom-nav-icon" aria-hidden="true">▦</span>
+            <span>Categories</span>
+        </a>
+
+        <a href="account.html" class="bottom-nav-item">
+            <span class="bottom-nav-icon" aria-hidden="true">♙</span>
+            <span>Account</span>
+        </a>
+
+        <a href="wallet.html" class="bottom-nav-item">
+            <span class="bottom-nav-icon" aria-hidden="true">₵</span>
+            <span>Wallet</span>
+        </a>
+
+    </nav>
+
+
     <!-- FOOTER -->
+
     <footer class="site-footer">
 
-        <div class="container">
+        <div class="container footer-container">
 
-            <div class="footer-content">
+            <div class="footer-brand">
 
-                <div class="footer-brand">
+                <a href="index.html" class="brand">
+                    <span class="brand-symbol">T</span>
 
-                    <a href="index.html" class="brand">
-                        <span class="brand-name">TMET</span>
-                        <span class="brand-tagline">TECHNOLOGIES</span>
-                    </a>
+                    <span class="brand-name">
+                        TMET
+                        <small>TECHNOLOGIES</small>
+                    </span>
+                </a>
 
-                    <p>
-                        Your trusted destination for technology products,
-                        ICT equipment and accessories.
-                    </p>
+                <p>
+                    Your online destination for computers,
+                    phones, accessories, ICT equipment,
+                    books and more.
+                </p>
 
-                </div>
-
-
-                <div class="footer-links">
-
-                    <h3>Quick Links</h3>
-
-                    <a href="index.html">Home</a>
-                    <a href="products.html">Products</a>
-                    <a href="categories.html">Categories</a>
-                    <a href="account.html">My Account</a>
-                    <a href="wallet.html">My Wallet</a>
-
-                </div>
-
-
-                <div class="footer-links">
-
-                    <h3>Customer Services</h3>
-
-                    <a href="cart.html">Shopping Cart</a>
-                    <a href="checkout.html">Checkout</a>
-                    <a href="contact.html">Contact Us</a>
-
-                </div>
+                <p class="footer-location">
+                    <strong>Accra, Ghana</strong><br>
+                    A 100% online store. Orders are handled online and
+                    delivered across Ghana. We confirm your delivery time
+                    after you order.
+                </p>
 
             </div>
 
 
-            <div class="footer-bottom">
+            <div class="footer-links">
+
+                <h3>Explore</h3>
+
+                <a href="index.html">Home</a>
+                <a href="products.html">Products</a>
+                <a href="categories.html">Categories</a>
+                <a href="cart.html">Shopping Cart</a>
+
+            </div>
+
+
+            <div class="footer-links">
+
+                <h3>Customer Services</h3>
+
+                <a href="account.html">My Account</a>
+                <a href="wallet.html">Shopping Wallet</a>
+                <a href="checkout.html">Checkout</a>
+                <a href="contact.html">Contact Us</a>
+                <a href="security.html">Safety &amp; Scam Alert</a>
+
+            </div>
+
+
+            <div class="footer-links">
+
+                <h3>Business</h3>
+
+                <a href="products.html">Our Store</a>
+                <a href="contact.html">Business Enquiries</a>
+
+            </div>
+
+        </div>
+
+
+        <div class="footer-bottom">
+
+            <div class="container">
 
                 <p>
-                    &copy; <span id="current-year"></span>
+                    © <span id="current-year">2026</span>
                     TMET Technologies. All rights reserved.
+                </p>
+
+                <p>
+                    Technology. Products. Possibilities.
                 </p>
 
             </div>
@@ -684,37 +678,6 @@
         </div>
 
     </footer>
-
-
-    <!-- FIXED BOTTOM NAVIGATION -->
-    <nav class="bottom-navigation" aria-label="Main navigation">
-
-        <a href="index.html" class="bottom-nav-item">
-            <span class="bottom-nav-icon">⌂</span>
-            <span>Home</span>
-        </a>
-
-        <a href="products.html" class="bottom-nav-item">
-            <span class="bottom-nav-icon">▦</span>
-            <span>Products</span>
-        </a>
-
-        <a href="categories.html" class="bottom-nav-item">
-            <span class="bottom-nav-icon">☷</span>
-            <span>Categories</span>
-        </a>
-
-        <a href="account.html" class="bottom-nav-item">
-            <span class="bottom-nav-icon">♙</span>
-            <span>Account</span>
-        </a>
-
-        <a href="wallet.html" class="bottom-nav-item">
-            <span class="bottom-nav-icon">▣</span>
-            <span>Wallet</span>
-        </a>
-
-    </nav>
 
 </body>
 </html>
