@@ -2275,6 +2275,103 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
+    /* ---- Admin helpers (this browser only - see the note in section 25) ---- */
+
+    const ADMIN_KEY = "tmet-admin";
+    const ADMIN_SESSION_KEY = "tmet-admin-session";
+
+    function readAdmin() {
+
+        try {
+
+            return JSON.parse(localStorage.getItem(ADMIN_KEY) || "null");
+
+        } catch (error) {
+
+            return null;
+
+        }
+
+    }
+
+    function isAdmin() {
+
+        try {
+
+            return Boolean(readAdmin()) &&
+                localStorage.getItem(ADMIN_SESSION_KEY) === "1";
+
+        } catch (error) {
+
+            return false;
+
+        }
+
+    }
+
+    /* ---- Too many wrong attempts: lock for 15 minutes ---- */
+
+    const LOCKS_KEY = "tmet-locks";
+
+    function readLocks() {
+
+        try {
+
+            return JSON.parse(localStorage.getItem(LOCKS_KEY) || "{}") || {};
+
+        } catch (error) {
+
+            return {};
+
+        }
+
+    }
+
+    function minutesLocked(key) {
+
+        const lock = readLocks()[key];
+
+        return lock && lock.until > Date.now()
+            ? Math.ceil((lock.until - Date.now()) / 60000)
+            : 0;
+
+    }
+
+    function recordFailure(key) {
+
+        const locks = readLocks();
+        const lock = locks[key] || { count: 0, until: 0 };
+
+        lock.count += 1;
+
+        if (lock.count >= 5) {
+            lock.until = Date.now() + 15 * 60 * 1000;
+            lock.count = 0;
+        }
+
+        locks[key] = lock;
+
+        try {
+            localStorage.setItem(LOCKS_KEY, JSON.stringify(locks));
+        } catch (error) { /* ignore */ }
+
+        return 5 - lock.count;
+
+    }
+
+    function clearFailures(key) {
+
+        const locks = readLocks();
+
+        delete locks[key];
+
+        try {
+            localStorage.setItem(LOCKS_KEY, JSON.stringify(locks));
+        } catch (error) { /* ignore */ }
+
+    }
+
+
     function requireSignIn(targetPage) {
 
         window.location.href =
@@ -2718,6 +2815,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         // Display product cards.
 
+        const adminView = isAdmin();
+
         productGrid.innerHTML = visibleProducts.map(product => {
 
             const name = escapeHTML(product.name);
@@ -2766,6 +2865,13 @@ document.addEventListener("DOMContentLoaded", function () {
                         <div class="product-price">
                             ${formatMoney(product.price)}
                         </div>
+
+                        ${adminView ? `
+                            <div class="product-admin-line">
+                                Admin view: cost ${formatMoney(product.cost)}
+                                &middot; profit ${formatMoney(product.price - product.cost)}
+                            </div>
+                        ` : ""}
 
                         <button
                             type="button"
@@ -3586,6 +3692,38 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
+    function normaliseAnswer(answer) {
+        return String(answer).trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    function lockedMessage(minutes) {
+        return "Too many wrong attempts. Please try again in " +
+            minutes + " minute" + (minutes === 1 ? "" : "s") + ".";
+    }
+
+    // Keep "?next=" when moving between sign in / create account.
+
+    [["#create-account-link", "signup.html"], ["#signin-link", "account.html"]]
+        .forEach(([selector, page]) => {
+
+            const link = $(selector);
+
+            if (link && nextPage()) {
+                link.href = page + "?next=" + encodeURIComponent(nextPage());
+            }
+
+        });
+
+
+    // Customers who are already signed in do not need these pages.
+
+    if (isSignedIn() && ($("#register-form") || $("#forgot-form"))) {
+        window.location.replace("account.html");
+    }
+
+
+    /* ---------- SIGN IN ---------- */
+
     loginForm?.addEventListener("submit", async function (event) {
 
         event.preventDefault();
@@ -3598,19 +3736,38 @@ document.addEventListener("DOMContentLoaded", function () {
         const email = $("#login-email").value.trim().toLowerCase();
         const password = $("#login-password").value;
 
+        const waiting = minutesLocked("login:" + email);
+
+        if (waiting) {
+            authFeedback(loginForm, lockedMessage(waiting), "error");
+            return;
+        }
+
         const account = readAccounts()[email];
+
+        if (!account) {
+
+            authFeedback(
+                loginForm,
+                "No account was found for this email. Please create an account first, then sign in.",
+                "error"
+            );
+
+            return;
+
+        }
 
         try {
 
-            const hash = account
-                ? await hashPassword(password, account.salt)
-                : "";
+            const hash = await hashPassword(password, account.salt);
 
-            if (!account || hash !== account.hash) {
+            if (hash !== account.hash) {
+
+                recordFailure("login:" + email);
 
                 authFeedback(
                     loginForm,
-                    "Incorrect email or password. If you are new, please create an account first.",
+                    "Incorrect password. If you cannot remember it, use \"Forgot password?\" below.",
                     "error"
                 );
 
@@ -3630,12 +3787,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
+        clearFailures("login:" + email);
+
         startSession(email);
 
         window.location.href = nextPage() || "account.html";
 
     });
 
+
+    /* ---------- CREATE ACCOUNT ---------- */
 
     registerForm?.addEventListener("submit", async function (event) {
 
@@ -3650,11 +3811,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (password !== $("#confirm-password").value) {
 
-            authFeedback(
-                registerForm,
-                "The two passwords do not match.",
-                "error"
-            );
+            authFeedback(registerForm, "The two passwords do not match.", "error");
 
             return;
 
@@ -3667,7 +3824,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             authFeedback(
                 registerForm,
-                "An account with this email already exists on this device. Please sign in instead.",
+                "An account with this email already exists. Please sign in instead.",
                 "error"
             );
 
@@ -3678,6 +3835,7 @@ document.addEventListener("DOMContentLoaded", function () {
         try {
 
             const salt = newSalt();
+            const answerSalt = newSalt();
 
             accounts[email] = {
                 name: $("#register-name").value.trim(),
@@ -3685,6 +3843,12 @@ document.addEventListener("DOMContentLoaded", function () {
                 country: $("#register-country")?.value || "",
                 salt,
                 hash: await hashPassword(password, salt),
+                question: $("#register-question").value,
+                answerSalt,
+                answerHash: await hashPassword(
+                    normaliseAnswer($("#register-answer").value),
+                    answerSalt
+                ),
                 created: new Date().toISOString()
             };
 
@@ -3717,7 +3881,145 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 
-    // On the account page: explain why sign-in is needed, or show who is signed in.
+    /* ---------- FORGOT PASSWORD ---------- */
+
+    const forgotForm = $("#forgot-form");
+    const resetForm = $("#reset-form");
+    let resetEmail = "";
+
+    forgotForm?.addEventListener("submit", function (event) {
+
+        event.preventDefault();
+
+        if (!forgotForm.checkValidity()) {
+            forgotForm.reportValidity();
+            return;
+        }
+
+        const email = $("#forgot-email").value.trim().toLowerCase();
+        const account = readAccounts()[email];
+
+        if (!account) {
+
+            authFeedback(
+                forgotForm,
+                "No account was found for this email. Please check the spelling, or create an account.",
+                "error"
+            );
+
+            return;
+
+        }
+
+        if (!account.question) {
+
+            authFeedback(
+                forgotForm,
+                "This account was created before password recovery was added, so it has no recovery question. Please message us on WhatsApp and we will help.",
+                "error"
+            );
+
+            return;
+
+        }
+
+        resetEmail = email;
+
+        $("#reset-question").textContent = account.question;
+
+        forgotForm.hidden = true;
+        resetForm.hidden = false;
+
+        $("#reset-answer").focus();
+
+    });
+
+    resetForm?.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        if (!resetForm.checkValidity()) {
+            resetForm.reportValidity();
+            return;
+        }
+
+        const newPassword = $("#reset-password").value;
+
+        if (newPassword !== $("#reset-confirm").value) {
+
+            authFeedback(resetForm, "The two passwords do not match.", "error");
+
+            return;
+
+        }
+
+        const lockKey = "reset:" + resetEmail;
+        const waiting = minutesLocked(lockKey);
+
+        if (waiting) {
+            authFeedback(resetForm, lockedMessage(waiting), "error");
+            return;
+        }
+
+        const accounts = readAccounts();
+        const account = accounts[resetEmail];
+
+        try {
+
+            const answerHash = await hashPassword(
+                normaliseAnswer($("#reset-answer").value),
+                account.answerSalt
+            );
+
+            if (answerHash !== account.answerHash) {
+
+                const left = recordFailure(lockKey);
+
+                authFeedback(
+                    resetForm,
+                    left > 0
+                        ? "That answer is not correct. You have " + left + " attempt" + (left === 1 ? "" : "s") + " left."
+                        : lockedMessage(15),
+                    "error"
+                );
+
+                return;
+
+            }
+
+            account.salt = newSalt();
+            account.hash = await hashPassword(newPassword, account.salt);
+
+        } catch (error) {
+
+            authFeedback(
+                resetForm,
+                "Password reset needs a secure (https) connection. Please open the live website link.",
+                "error"
+            );
+
+            return;
+
+        }
+
+        if (!writeAccounts(accounts)) {
+
+            authFeedback(resetForm, "Your browser blocked saving the new password.", "error");
+
+            return;
+
+        }
+
+        clearFailures(lockKey);
+        clearFailures("login:" + resetEmail);
+
+        resetForm.hidden = true;
+        $("#reset-done").hidden = false;
+
+    });
+
+
+    // On the sign-in page: show who is signed in, or why sign-in is needed.
 
     const accountLayout = $(".account-layout");
 
@@ -3748,15 +4050,14 @@ document.addEventListener("DOMContentLoaded", function () {
                 window.location.reload();
             });
 
-            // Signed in: the sign-in / register forms are not needed.
             accountLayout.hidden = true;
 
         } else if (nextPage()) {
 
             bar.innerHTML = `
                 <p>
-                    Please sign in, or create an account, to continue.
-                    An account is needed to checkout and use your wallet.
+                    Please sign in to continue. An account is needed to
+                    checkout and use your wallet.
                 </p>
             `;
 
@@ -3788,6 +4089,345 @@ document.addEventListener("DOMContentLoaded", function () {
         fill("#checkout-phone", user.phone);
 
     })();
+
+
+    /* =================================================
+       25b. ADMIN AREA
+       ---------------------------------------------------
+       HONEST NOTE: with no server, "admin" exists only in
+       the browser where it is set up. It is a convenience
+       layout for you (price list, margins, customers who
+       registered on THIS device). It is not secure against
+       a determined person, and it cannot show customers or
+       orders from other devices. Real admin access needs a
+       backend (for example Firebase). Cost prices are also
+       visible to anyone who views this site's source code.
+    ================================================= */
+
+    const adminGate = $("#admin-gate");
+    const adminPanel = $("#admin-panel");
+
+    // Admins get an extra "Admin" link in the menu on every page.
+
+    if (isAdmin() && $("#main-navigation") && !adminGate) {
+
+        const link = document.createElement("a");
+
+        link.href = "admin.html";
+        link.textContent = "Admin";
+
+        $("#main-navigation").appendChild(link);
+
+    }
+
+    if (adminGate && adminPanel) {
+
+        const setupBox = $("#admin-setup-box");
+        const loginBox = $("#admin-login-box");
+        const setupForm = $("#admin-setup-form");
+        const adminLoginForm = $("#admin-login-form");
+
+        let adminRows = 50;
+
+        function refreshAdmin() {
+
+            const configured = Boolean(readAdmin());
+            const signedIn = isAdmin();
+
+            adminGate.hidden = signedIn;
+            adminPanel.hidden = !signedIn;
+            setupBox.hidden = configured;
+            loginBox.hidden = !configured;
+
+            if (signedIn) renderAdminPanel();
+
+        }
+
+        setupForm?.addEventListener("submit", async function (event) {
+
+            event.preventDefault();
+
+            if (!setupForm.checkValidity()) {
+                setupForm.reportValidity();
+                return;
+            }
+
+            const password = $("#admin-setup-password").value;
+
+            if (password !== $("#admin-setup-confirm").value) {
+                authFeedback(setupForm, "The two passwords do not match.", "error");
+                return;
+            }
+
+            try {
+
+                const salt = newSalt();
+
+                localStorage.setItem(ADMIN_KEY, JSON.stringify({
+                    email: $("#admin-setup-email").value.trim().toLowerCase(),
+                    salt,
+                    hash: await hashPassword(password, salt),
+                    created: new Date().toISOString()
+                }));
+
+                localStorage.setItem(ADMIN_SESSION_KEY, "1");
+
+            } catch (error) {
+
+                authFeedback(
+                    setupForm,
+                    "Admin setup needs a secure (https) connection and browser storage.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+            refreshAdmin();
+
+        });
+
+        adminLoginForm?.addEventListener("submit", async function (event) {
+
+            event.preventDefault();
+
+            if (!adminLoginForm.checkValidity()) {
+                adminLoginForm.reportValidity();
+                return;
+            }
+
+            const waiting = minutesLocked("admin");
+
+            if (waiting) {
+                authFeedback(adminLoginForm, lockedMessage(waiting), "error");
+                return;
+            }
+
+            const admin = readAdmin();
+            const email = $("#admin-login-email").value.trim().toLowerCase();
+
+            try {
+
+                const hash = await hashPassword(
+                    $("#admin-login-password").value,
+                    admin.salt
+                );
+
+                if (email !== admin.email || hash !== admin.hash) {
+
+                    recordFailure("admin");
+
+                    authFeedback(adminLoginForm, "Incorrect admin email or password.", "error");
+
+                    return;
+
+                }
+
+                localStorage.setItem(ADMIN_SESSION_KEY, "1");
+
+            } catch (error) {
+
+                authFeedback(
+                    adminLoginForm,
+                    "Admin sign-in needs a secure (https) connection.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+            clearFailures("admin");
+
+            refreshAdmin();
+
+        });
+
+        $("#admin-signout")?.addEventListener("click", function () {
+
+            try {
+                localStorage.removeItem(ADMIN_SESSION_KEY);
+            } catch (error) { /* ignore */ }
+
+            window.location.reload();
+
+        });
+
+        $("#admin-reset")?.addEventListener("click", function () {
+
+            if (!window.confirm(
+                "Remove the admin setup from this browser? " +
+                "Customer accounts and products are not affected."
+            )) return;
+
+            try {
+                localStorage.removeItem(ADMIN_KEY);
+                localStorage.removeItem(ADMIN_SESSION_KEY);
+            } catch (error) { /* ignore */ }
+
+            window.location.reload();
+
+        });
+
+        function filteredAdminProducts() {
+
+            const term = ($("#admin-search")?.value || "").trim().toLowerCase();
+            const category = $("#admin-category")?.value || "all";
+
+            return products.filter(product =>
+                (category === "all" || product.category === category) &&
+                (!term || product.searchText.includes(term))
+            );
+
+        }
+
+        function renderAdminProducts() {
+
+            const list = filteredAdminProducts();
+            const shown = list.slice(0, adminRows);
+
+            $("#admin-products-body").innerHTML = shown.map(product => `
+                <tr>
+                    <td>${escapeHTML(product.name)}</td>
+                    <td>${escapeHTML(product.category)}</td>
+                    <td>${formatMoney(product.cost)}</td>
+                    <td>${formatMoney(product.price)}</td>
+                    <td>${formatMoney(product.price - product.cost)}</td>
+                </tr>
+            `).join("");
+
+            $("#admin-products-note").textContent =
+                "Showing " + shown.length + " of " + list.length + " products.";
+
+            $("#admin-more").hidden = shown.length >= list.length;
+
+        }
+
+        function renderAdminCustomers() {
+
+            const customers = Object.entries(readAccounts());
+
+            $("#admin-customers-body").innerHTML = customers.length
+                ? customers.map(([email, account]) => `
+                    <tr>
+                        <td>${escapeHTML(account.name)}</td>
+                        <td>${escapeHTML(email)}</td>
+                        <td>${escapeHTML(account.phone)}</td>
+                        <td>${escapeHTML((account.created || "").slice(0, 10))}</td>
+                        <td>
+                            <button type="button" class="button secondary-button admin-delete"
+                                data-email="${escapeHTML(email)}">Delete</button>
+                        </td>
+                    </tr>
+                `).join("")
+                : `<tr><td colspan="5">No customers have registered on this device yet.</td></tr>`;
+
+            $$(".admin-delete").forEach(button => {
+
+                button.addEventListener("click", function () {
+
+                    if (!window.confirm("Delete the account " + button.dataset.email + "?")) return;
+
+                    const accounts = readAccounts();
+
+                    delete accounts[button.dataset.email];
+
+                    writeAccounts(accounts);
+
+                    renderAdminCustomers();
+                    renderAdminStats();
+
+                });
+
+            });
+
+        }
+
+        function renderAdminStats() {
+
+            const count = category =>
+                products.filter(product => product.category === category).length;
+
+            const stats = [
+                ["Total products", products.length],
+                ["Phones", count("phones")],
+                ["Computers", count("computers")],
+                ["Accessories", count("accessories")],
+                ["ICT equipment", count("ict-equipment")],
+                ["Books", count("books")],
+                ["Customers on this device", Object.keys(readAccounts()).length],
+                ["Items in this cart", cart.reduce((sum, item) => sum + item.quantity, 0)]
+            ];
+
+            $("#admin-stats").innerHTML = stats.map(([label, value]) => `
+                <div class="admin-stat">
+                    <strong>${value}</strong>
+                    <span>${escapeHTML(label)}</span>
+                </div>
+            `).join("");
+
+        }
+
+        function renderAdminPanel() {
+
+            renderAdminStats();
+            renderAdminCustomers();
+            renderAdminProducts();
+
+        }
+
+        $("#admin-search")?.addEventListener("input", function () {
+            adminRows = 50;
+            renderAdminProducts();
+        });
+
+        $("#admin-category")?.addEventListener("change", function () {
+            adminRows = 50;
+            renderAdminProducts();
+        });
+
+        $("#admin-more")?.addEventListener("click", function () {
+            adminRows += 100;
+            renderAdminProducts();
+        });
+
+        $("#admin-export")?.addEventListener("click", function () {
+
+            const quote = value => '"' + String(value).replace(/"/g, '""') + '"';
+
+            const lines = ["id,name,brand,category,cost,price,profit"].concat(
+                products.map(product => [
+                    product.id,
+                    quote(product.name),
+                    quote(product.brand),
+                    product.category,
+                    product.cost,
+                    product.price,
+                    product.price - product.cost
+                ].join(","))
+            );
+
+            const url = URL.createObjectURL(
+                new Blob([lines.join("\n")], { type: "text/csv" })
+            );
+
+            const link = document.createElement("a");
+
+            link.href = url;
+            link.download = "tmet-price-list.csv";
+
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            URL.revokeObjectURL(url);
+
+        });
+
+        refreshAdmin();
+
+    }
 
 
     /* =================================================
