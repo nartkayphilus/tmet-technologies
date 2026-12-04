@@ -50,6 +50,19 @@ const TMET_CONFIG = {
    its brand and exact model name - never a different product.
 ===================================================== */
 
+/* Anti-clickjacking: if another website loads this store inside a
+   hidden frame, break out of it (or hide the page). */
+
+if (window.top !== window.self) {
+
+    try {
+        window.top.location.href = window.self.location.href;
+    } catch (error) {
+        document.documentElement.style.display = "none";
+    }
+
+}
+
 const AVAILABLE_PHOTOS = new Set([
     // "iphone-17-pro-max",
     // "hp-pavilion-15",
@@ -2245,11 +2258,49 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
+    /* ---- Automatic sign-out when idle ---- */
+
+    const ACTIVITY_KEY = "tmet-last-active";
+    const CUSTOMER_IDLE_MS = 30 * 60 * 1000;
+    const ADMIN_IDLE_MS = 15 * 60 * 1000;
+
+    function lastActive() {
+
+        try {
+
+            return Number(localStorage.getItem(ACTIVITY_KEY)) || 0;
+
+        } catch (error) {
+
+            return 0;
+
+        }
+
+    }
+
+    function touchActivity() {
+
+        try {
+
+            localStorage.setItem(ACTIVITY_KEY, String(Date.now()));
+
+        } catch (error) { /* ignore */ }
+
+    }
+
     function currentUser() {
 
         try {
 
             const email = localStorage.getItem(SESSION_KEY);
+
+            if (email && Date.now() - lastActive() > CUSTOMER_IDLE_MS) {
+
+                localStorage.removeItem(SESSION_KEY);
+
+                return null;
+
+            }
 
             const account = email ? readAccounts()[email] : null;
 
@@ -2297,6 +2348,17 @@ document.addEventListener("DOMContentLoaded", function () {
     function isAdmin() {
 
         try {
+
+            if (
+                localStorage.getItem(ADMIN_SESSION_KEY) === "1" &&
+                Date.now() - lastActive() > ADMIN_IDLE_MS
+            ) {
+
+                localStorage.removeItem(ADMIN_SESSION_KEY);
+
+                return false;
+
+            }
 
             return Boolean(readAdmin()) &&
                 localStorage.getItem(ADMIN_SESSION_KEY) === "1";
@@ -2989,14 +3051,22 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (!Array.isArray(parsedCart)) return [];
 
-            return parsedCart.filter(item => {
+            // Only the product number and quantity are ever trusted from
+            // storage; prices always come from the catalogue.
 
-                return item &&
-                    getProduct(item.id) &&
-                    Number.isInteger(item.quantity) &&
-                    item.quantity > 0;
+            return parsedCart
+                .filter(item => {
 
-            });
+                    return item &&
+                        getProduct(item.id) &&
+                        Number.isInteger(item.quantity) &&
+                        item.quantity > 0;
+
+                })
+                .map(item => ({
+                    id: item.id,
+                    quantity: Math.min(item.quantity, 99)
+                }));
 
         } catch (error) {
 
@@ -3589,7 +3659,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
-        const value = id => ($(id)?.value || "").trim();
+        const value = id => ($(id)?.value || "").trim().slice(0, 1000);
 
         const message =
             "New enquiry from the TMET Technologies website\n\n" +
@@ -3640,13 +3710,90 @@ document.addEventListener("DOMContentLoaded", function () {
             .join("");
     }
 
-    async function hashPassword(password, salt) {
+    // Passwords and recovery answers are scrambled with PBKDF2
+    // (210,000 rounds, per-account random salt), which makes
+    // guessing them very slow. Older accounts used a single SHA-256
+    // round; they are checked the old way once and upgraded on sign-in.
 
-        const data = new TextEncoder().encode(salt + ":" + password);
+    const PBKDF2_ROUNDS = 210000;
+
+    async function hashPassword(secret, salt) {
+
+        const encoder = new TextEncoder();
+
+        const key = await crypto.subtle.importKey(
+            "raw",
+            encoder.encode(secret),
+            "PBKDF2",
+            false,
+            ["deriveBits"]
+        );
+
+        const bits = await crypto.subtle.deriveBits(
+            {
+                name: "PBKDF2",
+                hash: "SHA-256",
+                salt: encoder.encode(salt),
+                iterations: PBKDF2_ROUNDS
+            },
+            key,
+            256
+        );
+
+        return bytesToHex(new Uint8Array(bits));
+
+    }
+
+    async function legacyHash(secret, salt) {
+
+        const data = new TextEncoder().encode(salt + ":" + secret);
 
         const digest = await crypto.subtle.digest("SHA-256", data);
 
         return bytesToHex(new Uint8Array(digest));
+
+    }
+
+    async function matchesSecret(secret, salt, hash, kdf) {
+
+        const computed = kdf === "pbkdf2"
+            ? await hashPassword(secret, salt)
+            : await legacyHash(secret, salt);
+
+        if (computed.length !== String(hash).length) return false;
+
+        let difference = 0;
+
+        for (let i = 0; i < computed.length; i++) {
+            difference |= computed.charCodeAt(i) ^ String(hash).charCodeAt(i);
+        }
+
+        return difference === 0;
+
+    }
+
+    const COMMON_PASSWORDS = [
+        "password", "password1", "password123", "12345678", "123456789",
+        "qwerty123", "qwertyuiop", "11111111", "iloveyou1", "admin123",
+        "welcome1", "abc12345", "ghana123", "letmein123"
+    ];
+
+    // Returns a message if the password is too weak, otherwise "".
+    function passwordProblem(password) {
+
+        if (password.length < 8) {
+            return "Your password must be at least 8 characters long.";
+        }
+
+        if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
+            return "Your password must contain both letters and numbers.";
+        }
+
+        if (COMMON_PASSWORDS.includes(password.toLowerCase())) {
+            return "That password is too common. Please choose a harder one.";
+        }
+
+        return "";
 
     }
 
@@ -3686,6 +3833,8 @@ document.addEventListener("DOMContentLoaded", function () {
         } catch (error) {
             return false;
         }
+
+        touchActivity();
 
         return true;
 
@@ -3759,9 +3908,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
         try {
 
-            const hash = await hashPassword(password, account.salt);
+            const valid = await matchesSecret(
+                password,
+                account.salt,
+                account.hash,
+                account.kdf
+            );
 
-            if (hash !== account.hash) {
+            if (!valid) {
 
                 recordFailure("login:" + email);
 
@@ -3789,6 +3943,24 @@ document.addEventListener("DOMContentLoaded", function () {
 
         clearFailures("login:" + email);
 
+        // Upgrade an older account to the stronger scrambling.
+
+        if (account.kdf !== "pbkdf2") {
+
+            try {
+
+                const accounts = readAccounts();
+
+                accounts[email].salt = newSalt();
+                accounts[email].hash = await hashPassword(password, accounts[email].salt);
+                accounts[email].kdf = "pbkdf2";
+
+                writeAccounts(accounts);
+
+            } catch (error) { /* try again next sign-in */ }
+
+        }
+
         startSession(email);
 
         window.location.href = nextPage() || "account.html";
@@ -3812,6 +3984,16 @@ document.addEventListener("DOMContentLoaded", function () {
         if (password !== $("#confirm-password").value) {
 
             authFeedback(registerForm, "The two passwords do not match.", "error");
+
+            return;
+
+        }
+
+        const weakness = passwordProblem(password);
+
+        if (weakness) {
+
+            authFeedback(registerForm, weakness, "error");
 
             return;
 
@@ -3843,6 +4025,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 country: $("#register-country")?.value || "",
                 salt,
                 hash: await hashPassword(password, salt),
+                kdf: "pbkdf2",
+                answerKdf: "pbkdf2",
                 question: $("#register-question").value,
                 answerSalt,
                 answerHash: await hashPassword(
@@ -3953,6 +4137,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
+        const resetWeakness = passwordProblem(newPassword);
+
+        if (resetWeakness) {
+
+            authFeedback(resetForm, resetWeakness, "error");
+
+            return;
+
+        }
+
         const lockKey = "reset:" + resetEmail;
         const waiting = minutesLocked(lockKey);
 
@@ -3966,12 +4160,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
         try {
 
-            const answerHash = await hashPassword(
+            const answerOk = await matchesSecret(
                 normaliseAnswer($("#reset-answer").value),
-                account.answerSalt
+                account.answerSalt,
+                account.answerHash,
+                account.answerKdf
             );
 
-            if (answerHash !== account.answerHash) {
+            if (!answerOk) {
 
                 const left = recordFailure(lockKey);
 
@@ -3989,6 +4185,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             account.salt = newSalt();
             account.hash = await hashPassword(newPassword, account.salt);
+            account.kdf = "pbkdf2";
 
         } catch (error) {
 
@@ -4159,6 +4356,13 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
+            const adminWeakness = passwordProblem(password);
+
+            if (adminWeakness) {
+                authFeedback(setupForm, adminWeakness, "error");
+                return;
+            }
+
             try {
 
                 const salt = newSalt();
@@ -4167,10 +4371,12 @@ document.addEventListener("DOMContentLoaded", function () {
                     email: $("#admin-setup-email").value.trim().toLowerCase(),
                     salt,
                     hash: await hashPassword(password, salt),
+                    kdf: "pbkdf2",
                     created: new Date().toISOString()
                 }));
 
                 localStorage.setItem(ADMIN_SESSION_KEY, "1");
+                touchActivity();
 
             } catch (error) {
 
@@ -4209,12 +4415,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
             try {
 
-                const hash = await hashPassword(
+                const adminOk = await matchesSecret(
                     $("#admin-login-password").value,
-                    admin.salt
+                    admin.salt,
+                    admin.hash,
+                    admin.kdf
                 );
 
-                if (email !== admin.email || hash !== admin.hash) {
+                if (email !== admin.email || !adminOk) {
 
                     recordFailure("admin");
 
@@ -4225,6 +4433,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
 
                 localStorage.setItem(ADMIN_SESSION_KEY, "1");
+                touchActivity();
 
             } catch (error) {
 
@@ -4715,6 +4924,42 @@ document.addEventListener("DOMContentLoaded", function () {
         window.location.replace("account.html?next=" + encodeURIComponent(currentPage));
         return;
     }
+
+    // Keep a signed-in session alive while the person is active,
+    // and sign out (reload) once they have been idle too long.
+
+    let lastTouch = 0;
+
+    ["click", "keydown", "touchstart", "scroll"].forEach(type => {
+
+        window.addEventListener(type, function () {
+
+            if (Date.now() - lastTouch < 15000) return;
+
+            lastTouch = Date.now();
+
+            try {
+
+                if (
+                    localStorage.getItem(SESSION_KEY) ||
+                    localStorage.getItem(ADMIN_SESSION_KEY)
+                ) touchActivity();
+
+            } catch (error) { /* ignore */ }
+
+        }, { passive: true });
+
+    });
+
+    const hadSession = isSignedIn() || isAdmin();
+
+    setInterval(function () {
+
+        if (hadSession && !isSignedIn() && !isAdmin()) {
+            window.location.reload();
+        }
+
+    }, 60000);
 
     addWhatsAppFloat();
 
