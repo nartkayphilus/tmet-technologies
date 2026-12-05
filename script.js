@@ -66,7 +66,6 @@ if (window.top !== window.self) {
 const AVAILABLE_PHOTOS = new Set([
     // "iphone-17-pro-max",
     // "hp-pavilion-15",
-    "F05B254F-32C1-44AF-9208-F24FB4A6DADA.jpeg",
 ]);
 
 
@@ -3244,6 +3243,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         renderCheckoutSummary();
 
+        bumpedCartId = null;
+
     }
 
 
@@ -3295,7 +3296,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (!item) return;
 
-        item.quantity += amount;
+        item.quantity = Math.min(item.quantity + amount, 99);
+
+        bumpedCartId = productId;
 
         if (item.quantity <= 0) {
 
@@ -3333,6 +3336,8 @@ document.addEventListener("DOMContentLoaded", function () {
        17. CART ITEM HTML
     ================================================= */
 
+    let bumpedCartId = null;     // item whose quantity just changed (for the pop animation)
+
     function createCartItem(item) {
 
         const product = getProduct(item.id);
@@ -3340,37 +3345,51 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!product) return "";
 
         const id = escapeHTML(product.id);
+        const name = escapeHTML(product.name);
+        const bump = String(bumpedCartId) === String(product.id) ? " bump" : "";
 
         return `
 
-            <div class="cart-item">
+            <div class="cart-item${bump}" data-cart-row="${id}">
 
-                <div>
+                <img class="cart-item-image"
+                     src="${escapeHTML(product.image || placeholderImage(product))}"
+                     alt="${name}" width="84" height="84" loading="lazy">
 
-                    <h4>${escapeHTML(product.name)}</h4>
+                <div class="cart-item-info">
 
-                    <p>${formatMoney(product.price)}</p>
+                    <h4>${name}</h4>
+
+                    <p class="cart-item-unit">${formatMoney(product.price)} each</p>
 
                     <div class="cart-item-controls">
 
+                        <div class="qty-stepper" role="group" aria-label="Quantity for ${name}">
+
+                            <button
+                                type="button"
+                                class="qty-button"
+                                data-quantity-minus="${id}"
+                                aria-label="Decrease quantity">
+                                −
+                            </button>
+
+                            <span class="qty-value" aria-live="polite">${item.quantity}</span>
+
+                            <button
+                                type="button"
+                                class="qty-button"
+                                data-quantity-plus="${id}"
+                                aria-label="Increase quantity"
+                                ${item.quantity >= 99 ? "disabled" : ""}>
+                                +
+                            </button>
+
+                        </div>
+
                         <button
                             type="button"
-                            data-quantity-minus="${id}"
-                            aria-label="Decrease quantity">
-                            −
-                        </button>
-
-                        <span>${item.quantity}</span>
-
-                        <button
-                            type="button"
-                            data-quantity-plus="${id}"
-                            aria-label="Increase quantity">
-                            +
-                        </button>
-
-                        <button
-                            type="button"
+                            class="cart-remove"
                             data-remove-item="${id}">
                             Remove
                         </button>
@@ -3379,7 +3398,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 </div>
 
-                <strong>
+                <strong class="cart-item-total">
                     ${formatMoney(product.price * item.quantity)}
                 </strong>
 
@@ -3430,7 +3449,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
             button.addEventListener("click", function () {
 
-                removeFromCart(button.dataset.removeItem);
+                const row = button.closest(".cart-item");
+                const id = button.dataset.removeItem;
+
+                bumpedCartId = null;
+
+                if (row) {
+                    row.classList.add("removing");
+                    setTimeout(function () { removeFromCart(id); }, 260);
+                } else {
+                    removeFromCart(id);
+                }
 
             });
 
@@ -3585,7 +3614,24 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         if (totalElement) {
-            totalElement.textContent = formatMoney(subtotal);
+
+            const text = formatMoney(subtotal);
+
+            if (totalElement.textContent !== text) {
+                totalElement.classList.remove("price-pop");
+                void totalElement.offsetWidth;
+                totalElement.classList.add("price-pop");
+            }
+
+            totalElement.textContent = text;
+
+        }
+
+        const countElement = $("#cart-page-count");
+
+        if (countElement) {
+            const n = getCartQuantity();
+            countElement.textContent = n + (n === 1 ? " item" : " items");
         }
 
         const pageCheckoutButton = $("#cart-checkout-button");
