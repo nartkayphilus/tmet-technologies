@@ -10,7 +10,7 @@
 ===================================================== */
 
 const TMET_CONFIG = {
-    whatsappNumber: "+233 502 055 809",
+    whatsappNumber: "+233 598 623 394",
     currency: "GHS",
     country: "GH"
 };
@@ -2328,14 +2328,92 @@ document.addEventListener("DOMContentLoaded", function () {
 
     /* ---- Admin helpers (this browser only - see the note in section 25) ---- */
 
-    const ADMIN_KEY = "tmet-admin";
+    const ADMIN_KEY = "tmet-admin";          // old single-admin key (migrated)
+    const ADMINS_KEY = "tmet-admins";
     const ADMIN_SESSION_KEY = "tmet-admin-session";
 
-    function readAdmin() {
+    // All admins on this browser, keyed by email. The first one set up
+    // is the "owner"; the owner can add and remove other admins.
+
+    function readAdmins() {
 
         try {
 
-            return JSON.parse(localStorage.getItem(ADMIN_KEY) || "null");
+            let admins = JSON.parse(localStorage.getItem(ADMINS_KEY) || "null");
+
+            if (!admins || typeof admins !== "object") {
+
+                admins = {};
+
+                const old = JSON.parse(localStorage.getItem(ADMIN_KEY) || "null");
+
+                if (old && old.email) {
+
+                    admins[old.email] = {
+                        name: "Owner",
+                        phone: "",
+                        role: "owner",
+                        title: "Store owner",
+                        salt: old.salt,
+                        hash: old.hash,
+                        kdf: old.kdf,
+                        active: true,
+                        mustChange: false,
+                        created: old.created
+                    };
+
+                    localStorage.setItem(ADMINS_KEY, JSON.stringify(admins));
+                    localStorage.removeItem(ADMIN_KEY);
+
+                }
+
+            }
+
+            return admins;
+
+        } catch (error) {
+
+            return {};
+
+        }
+
+    }
+
+    function writeAdmins(admins) {
+
+        try {
+
+            localStorage.setItem(ADMINS_KEY, JSON.stringify(admins));
+
+            return true;
+
+        } catch (error) {
+
+            return false;
+
+        }
+
+    }
+
+    function currentAdmin() {
+
+        try {
+
+            const email = localStorage.getItem(ADMIN_SESSION_KEY);
+
+            if (!email) return null;
+
+            if (Date.now() - lastActive() > ADMIN_IDLE_MS) {
+
+                localStorage.removeItem(ADMIN_SESSION_KEY);
+
+                return null;
+
+            }
+
+            const record = readAdmins()[email];
+
+            return record && record.active ? { email, ...record } : null;
 
         } catch (error) {
 
@@ -2346,28 +2424,14 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function isAdmin() {
+        return currentAdmin() !== null;
+    }
 
-        try {
+    function isOwner() {
 
-            if (
-                localStorage.getItem(ADMIN_SESSION_KEY) === "1" &&
-                Date.now() - lastActive() > ADMIN_IDLE_MS
-            ) {
+        const admin = currentAdmin();
 
-                localStorage.removeItem(ADMIN_SESSION_KEY);
-
-                return false;
-
-            }
-
-            return Boolean(readAdmin()) &&
-                localStorage.getItem(ADMIN_SESSION_KEY) === "1";
-
-        } catch (error) {
-
-            return false;
-
-        }
+        return Boolean(admin) && admin.role === "owner";
 
     }
 
@@ -2430,6 +2494,46 @@ document.addEventListener("DOMContentLoaded", function () {
         try {
             localStorage.setItem(LOCKS_KEY, JSON.stringify(locks));
         } catch (error) { /* ignore */ }
+
+    }
+
+
+    /* ---- Mobile Money details saved on the customer's account ---- */
+
+    const MOMO_NETWORKS = ["MTN Mobile Money", "Telecel Cash", "AirtelTigo Money"];
+
+    // After a Mobile Money number is saved or changed, withdrawals stay
+    // paused for 24 hours (a standard protection against account theft).
+    const WITHDRAW_HOLD_MS = 24 * 60 * 60 * 1000;
+
+    function normaliseGhanaNumber(raw) {
+
+        const digits = String(raw).replace(/[\s-]/g, "");
+
+        const match = digits.match(/^(?:\+?233|0)(\d{9})$/);
+
+        return match ? "0" + match[1] : "";
+
+    }
+
+    function maskedNumber(number) {
+        return "\u2022".repeat(Math.max(number.length - 4, 0)) + number.slice(-4);
+    }
+
+    function withdrawalHoldHours(user) {
+
+        if (!user || !user.momoChangedAt) return 0;
+
+        const left = user.momoChangedAt + WITHDRAW_HOLD_MS - Date.now();
+
+        return left > 0 ? Math.ceil(left / 3600000) : 0;
+
+    }
+
+    function describeMomo(momo) {
+
+        return momo.network + " " + maskedNumber(momo.number) +
+            (momo.name ? " (" + momo.name + ")" : "");
 
     }
 
@@ -4248,6 +4352,7 @@ document.addEventListener("DOMContentLoaded", function () {
             });
 
             accountLayout.hidden = true;
+            accountLayout.style.display = "none";
 
         } else if (nextPage()) {
 
@@ -4263,6 +4368,176 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
     }
+
+
+    /* =================================================
+       25c. MY DETAILS + SAVED MOBILE MONEY (account.html)
+       ---------------------------------------------------
+       Customers save their contact and Mobile Money number
+       once. Saving or changing the Mobile Money number needs
+       the account password, and withdrawals are held for 24
+       hours afterwards (see WITHDRAW_HOLD_MS). Saved in this
+       browser only, like the rest of the accounts.
+    ================================================= */
+
+    (function profileSection() {
+
+        const section = $("#profile-section");
+        const user = currentUser();
+
+        if (!section || !user) return;
+
+        section.hidden = false;
+
+        $("#profile-name").value = user.name || "";
+        $("#profile-email").value = user.email;
+        $("#profile-phone").value = user.phone || "";
+
+        function showMomoStatus() {
+
+            const fresh = currentUser();
+            const status = $("#momo-status");
+
+            if (!fresh || !fresh.momo) {
+                status.textContent = "No Mobile Money number saved yet.";
+                return;
+            }
+
+            const hold = withdrawalHoldHours(fresh);
+
+            status.textContent = "Saved: " + describeMomo(fresh.momo) + "." +
+                (hold ? " Withdrawals open in about " + hold + " hour" + (hold === 1 ? "" : "s") + "." : " Withdrawals are open.");
+
+            $("#momo-network").value = fresh.momo.network;
+            $("#momo-name").value = fresh.momo.name || "";
+
+        }
+
+        showMomoStatus();
+
+        $("#profile-form").addEventListener("submit", function (event) {
+
+            event.preventDefault();
+
+            const form = event.currentTarget;
+            const phone = normaliseGhanaNumber($("#profile-phone").value);
+            const name = $("#profile-name").value.trim().slice(0, 80);
+
+            if (!name) {
+                authFeedback(form, "Please enter your full name.", "error");
+                return;
+            }
+
+            if (!phone) {
+                authFeedback(form, "Please enter a Ghana number such as 024 123 4567.", "error");
+                return;
+            }
+
+            const accounts = readAccounts();
+
+            accounts[user.email].name = name;
+            accounts[user.email].phone = phone;
+
+            authFeedback(
+                form,
+                writeAccounts(accounts) ? "Details saved." : "Your browser blocked saving. Turn off private browsing and try again.",
+                writeAccounts(accounts) ? "success" : "error"
+            );
+
+        });
+
+        $("#momo-form").addEventListener("submit", async function (event) {
+
+            event.preventDefault();
+
+            const form = event.currentTarget;
+
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            const number = normaliseGhanaNumber($("#momo-number").value);
+            const network = $("#momo-network").value;
+            const name = $("#momo-name").value.trim().slice(0, 80);
+
+            if (!number || !MOMO_NETWORKS.includes(network)) {
+                authFeedback(form, "Please enter a valid Ghana Mobile Money number such as 024 123 4567.", "error");
+                return;
+            }
+
+            const lockKey = "momo:" + user.email;
+            const waiting = minutesLocked(lockKey);
+
+            if (waiting) {
+                authFeedback(form, lockedMessage(waiting), "error");
+                return;
+            }
+
+            try {
+
+                const ok = await matchesSecret($("#momo-password").value, user.salt, user.hash, user.kdf);
+
+                if (!ok) {
+
+                    const left = recordFailure(lockKey);
+
+                    authFeedback(
+                        form,
+                        left > 0
+                            ? "That password is not correct. You have " + left + " attempt" + (left === 1 ? "" : "s") + " left."
+                            : lockedMessage(15),
+                        "error"
+                    );
+
+                    return;
+
+                }
+
+            } catch (error) {
+
+                authFeedback(form, "Saving needs a secure (https) connection. Please open the live website link.", "error");
+                return;
+
+            }
+
+            clearFailures(lockKey);
+
+            const accounts = readAccounts();
+            const record = accounts[user.email];
+            const changed = !record.momo || record.momo.number !== number;
+
+            record.momo = { network, number, name };
+
+            if (changed) record.momoChangedAt = Date.now();
+
+            if (!writeAccounts(accounts)) {
+                authFeedback(form, "Your browser blocked saving. Turn off private browsing and try again.", "error");
+                return;
+            }
+
+            $("#momo-number").value = "";
+            $("#momo-password").value = "";
+
+            authFeedback(
+                form,
+                changed ? "Mobile Money saved. For your safety, withdrawals open after 24 hours." : "Mobile Money details updated.",
+                "success"
+            );
+
+            showMomoStatus();
+
+            const next = nextPage();
+
+            if (next) setTimeout(function () { window.location.href = next; }, 1200);
+
+        });
+
+        if (window.location.hash === "#mobile-money") {
+            $("#mobile-money").scrollIntoView();
+        }
+
+    })();
 
 
     // Pre-fill checkout details from the signed-in account.
@@ -4321,24 +4596,45 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const setupBox = $("#admin-setup-box");
         const loginBox = $("#admin-login-box");
+        const changeBox = $("#admin-change-box");
         const setupForm = $("#admin-setup-form");
         const adminLoginForm = $("#admin-login-form");
+        const changeForm = $("#admin-change-form");
 
+        let pendingAdmin = "";
         let adminRows = 50;
+
+        function startAdminSession(email) {
+
+            try {
+                localStorage.setItem(ADMIN_SESSION_KEY, email);
+            } catch (error) {
+                return false;
+            }
+
+            touchActivity();
+
+            return true;
+
+        }
 
         function refreshAdmin() {
 
-            const configured = Boolean(readAdmin());
+            const anyAdmin = Object.keys(readAdmins()).length > 0;
             const signedIn = isAdmin();
 
             adminGate.hidden = signedIn;
             adminPanel.hidden = !signedIn;
-            setupBox.hidden = configured;
-            loginBox.hidden = !configured;
+
+            setupBox.hidden = anyAdmin;
+            loginBox.hidden = !anyAdmin || Boolean(pendingAdmin);
+            changeBox.hidden = !pendingAdmin;
 
             if (signedIn) renderAdminPanel();
 
         }
+
+        // ---- First-time setup creates the OWNER ----
 
         setupForm?.addEventListener("submit", async function (event) {
 
@@ -4356,27 +4652,36 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
-            const adminWeakness = passwordProblem(password);
+            const problem = passwordProblem(password);
 
-            if (adminWeakness) {
-                authFeedback(setupForm, adminWeakness, "error");
+            if (problem) {
+                authFeedback(setupForm, problem, "error");
                 return;
             }
 
             try {
 
+                const email = $("#admin-setup-email").value.trim().toLowerCase();
                 const salt = newSalt();
 
-                localStorage.setItem(ADMIN_KEY, JSON.stringify({
-                    email: $("#admin-setup-email").value.trim().toLowerCase(),
+                const admins = {};
+
+                admins[email] = {
+                    name: ($("#admin-setup-name")?.value || "").trim() || "Owner",
+                    phone: "",
+                    role: "owner",
+                    title: "Store owner",
                     salt,
                     hash: await hashPassword(password, salt),
                     kdf: "pbkdf2",
+                    active: true,
+                    mustChange: false,
                     created: new Date().toISOString()
-                }));
+                };
 
-                localStorage.setItem(ADMIN_SESSION_KEY, "1");
-                touchActivity();
+                if (!writeAdmins(admins) || !startAdminSession(email)) {
+                    throw new Error("storage");
+                }
 
             } catch (error) {
 
@@ -4394,6 +4699,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         });
 
+        // ---- Admin sign-in (owner or added admins) ----
+
         adminLoginForm?.addEventListener("submit", async function (event) {
 
             event.preventDefault();
@@ -4410,19 +4717,21 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
-            const admin = readAdmin();
             const email = $("#admin-login-email").value.trim().toLowerCase();
+            const record = readAdmins()[email];
 
             try {
 
-                const adminOk = await matchesSecret(
-                    $("#admin-login-password").value,
-                    admin.salt,
-                    admin.hash,
-                    admin.kdf
-                );
+                const passwordOk = record && record.active
+                    ? await matchesSecret(
+                        $("#admin-login-password").value,
+                        record.salt,
+                        record.hash,
+                        record.kdf
+                    )
+                    : false;
 
-                if (email !== admin.email || !adminOk) {
+                if (!passwordOk) {
 
                     recordFailure("admin");
 
@@ -4431,9 +4740,6 @@ document.addEventListener("DOMContentLoaded", function () {
                     return;
 
                 }
-
-                localStorage.setItem(ADMIN_SESSION_KEY, "1");
-                touchActivity();
 
             } catch (error) {
 
@@ -4448,6 +4754,63 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
             clearFailures("admin");
+
+            // A new admin must choose their own password first.
+
+            if (record.mustChange) {
+
+                pendingAdmin = email;
+
+                refreshAdmin();
+
+                return;
+
+            }
+
+            startAdminSession(email);
+
+            refreshAdmin();
+
+        });
+
+        changeForm?.addEventListener("submit", async function (event) {
+
+            event.preventDefault();
+
+            if (!changeForm.checkValidity()) {
+                changeForm.reportValidity();
+                return;
+            }
+
+            const password = $("#admin-new-password").value;
+
+            if (password !== $("#admin-new-confirm").value) {
+                authFeedback(changeForm, "The two passwords do not match.", "error");
+                return;
+            }
+
+            const problem = passwordProblem(password);
+
+            if (problem) {
+                authFeedback(changeForm, problem, "error");
+                return;
+            }
+
+            const admins = readAdmins();
+            const record = admins[pendingAdmin];
+
+            if (!record) return;
+
+            record.salt = newSalt();
+            record.hash = await hashPassword(password, record.salt);
+            record.kdf = "pbkdf2";
+            record.mustChange = false;
+
+            writeAdmins(admins);
+
+            startAdminSession(pendingAdmin);
+
+            pendingAdmin = "";
 
             refreshAdmin();
 
@@ -4466,11 +4829,12 @@ document.addEventListener("DOMContentLoaded", function () {
         $("#admin-reset")?.addEventListener("click", function () {
 
             if (!window.confirm(
-                "Remove the admin setup from this browser? " +
+                "Remove ALL admin accounts (including the owner) from this browser? " +
                 "Customer accounts and products are not affected."
             )) return;
 
             try {
+                localStorage.removeItem(ADMINS_KEY);
                 localStorage.removeItem(ADMIN_KEY);
                 localStorage.removeItem(ADMIN_SESSION_KEY);
             } catch (error) { /* ignore */ }
@@ -4478,6 +4842,195 @@ document.addEventListener("DOMContentLoaded", function () {
             window.location.reload();
 
         });
+
+
+        // ---- Admin team (owner only) ----
+
+        function generateTempPassword() {
+
+            const letters = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ";
+            const digits = "23456789";
+
+            const random = limit =>
+                crypto.getRandomValues(new Uint32Array(1))[0] % limit;
+
+            const chars = [];
+
+            for (let i = 0; i < 9; i++) chars.push(letters[random(letters.length)]);
+            for (let i = 0; i < 3; i++) chars.push(digits[random(digits.length)]);
+
+            for (let i = chars.length - 1; i > 0; i--) {
+                const j = random(i + 1);
+                [chars[i], chars[j]] = [chars[j], chars[i]];
+            }
+
+            return chars.join("");
+
+        }
+
+        function showTempPassword(name, email, password) {
+
+            const box = $("#admin-temp-box");
+
+            box.hidden = false;
+
+            box.innerHTML = `
+                <strong>${escapeHTML(name)}</strong> can now sign in at
+                <strong>admin.html</strong> with the email
+                <strong>${escapeHTML(email)}</strong> and this temporary password:
+                <code>${escapeHTML(password)}</code><br>
+                It is shown only once. Give it to them privately (for example on WhatsApp).
+                They will be asked to choose their own password the first time they sign in.
+            `;
+
+        }
+
+        function renderAdminTeam() {
+
+            const block = $("#admin-team-block");
+
+            if (!block) return;
+
+            block.hidden = !isOwner();
+
+            if (!isOwner()) return;
+
+            const admins = Object.entries(readAdmins());
+
+            $("#admin-team-body").innerHTML = admins.map(([email, admin]) => {
+
+                const isOwnerRow = admin.role === "owner";
+
+                return `
+                    <tr>
+                        <td>${escapeHTML(admin.name)}</td>
+                        <td>${escapeHTML(email)}</td>
+                        <td>${escapeHTML(admin.phone || "")}</td>
+                        <td title="${escapeHTML(admin.notes || "")}">${escapeHTML(admin.title || "Admin")}</td>
+                        <td>${isOwnerRow ? "Owner" : (admin.active ? "Active" : "Deactivated")}</td>
+                        <td class="admin-actions">
+                            ${isOwnerRow ? "" : `
+                                <button type="button" class="button secondary-button" data-admin-action="toggle" data-email="${escapeHTML(email)}">
+                                    ${admin.active ? "Deactivate" : "Activate"}
+                                </button>
+                                <button type="button" class="button secondary-button" data-admin-action="reset" data-email="${escapeHTML(email)}">
+                                    New password
+                                </button>
+                                <button type="button" class="button secondary-button" data-admin-action="remove" data-email="${escapeHTML(email)}">
+                                    Remove
+                                </button>
+                            `}
+                        </td>
+                    </tr>
+                `;
+
+            }).join("");
+
+        }
+
+        $("#admin-team-body")?.addEventListener("click", async function (event) {
+
+            const button = event.target.closest("[data-admin-action]");
+
+            if (!button || !isOwner()) return;
+
+            const email = button.dataset.email;
+            const admins = readAdmins();
+            const record = admins[email];
+
+            if (!record || record.role === "owner") return;
+
+            const action = button.dataset.adminAction;
+
+            if (action === "toggle") {
+
+                record.active = !record.active;
+
+            } else if (action === "remove") {
+
+                if (!window.confirm("Remove " + record.name + " as an admin?")) return;
+
+                delete admins[email];
+
+            } else if (action === "reset") {
+
+                const temporary = generateTempPassword();
+
+                record.salt = newSalt();
+                record.hash = await hashPassword(temporary, record.salt);
+                record.kdf = "pbkdf2";
+                record.mustChange = true;
+
+                showTempPassword(record.name, email, temporary);
+
+            }
+
+            writeAdmins(admins);
+
+            renderAdminTeam();
+
+        });
+
+        const addAdminForm = $("#admin-add-form");
+
+        addAdminForm?.addEventListener("submit", async function (event) {
+
+            event.preventDefault();
+
+            if (!isOwner()) return;
+
+            if (!addAdminForm.checkValidity()) {
+                addAdminForm.reportValidity();
+                return;
+            }
+
+            const name = $("#new-admin-name").value.trim().slice(0, 80);
+            const email = $("#new-admin-email").value.trim().toLowerCase();
+            const phone = normaliseGhanaNumber($("#new-admin-phone").value);
+
+            if (!phone) {
+                authFeedback(addAdminForm, "Please enter a valid Ghana phone number, like 0241234567.", "error");
+                return;
+            }
+
+            const admins = readAdmins();
+
+            if (admins[email]) {
+                authFeedback(addAdminForm, "This email is already an admin.", "error");
+                return;
+            }
+
+            const temporary = generateTempPassword();
+            const salt = newSalt();
+
+            admins[email] = {
+                name,
+                phone,
+                role: "admin",
+                title: $("#new-admin-title").value.trim().slice(0, 60) || "Admin",
+                notes: $("#new-admin-notes").value.trim().slice(0, 300),
+                salt,
+                hash: await hashPassword(temporary, salt),
+                kdf: "pbkdf2",
+                active: true,
+                mustChange: true,
+                created: new Date().toISOString()
+            };
+
+            writeAdmins(admins);
+
+            addAdminForm.reset();
+
+            authFeedback(addAdminForm, "Admin added.", "success");
+
+            showTempPassword(name, email, temporary);
+
+            renderAdminTeam();
+
+        });
+
+
+        // ---- Price list, customers and stats ----
 
         function filteredAdminProducts() {
 
@@ -4516,6 +5069,7 @@ document.addEventListener("DOMContentLoaded", function () {
         function renderAdminCustomers() {
 
             const customers = Object.entries(readAccounts());
+            const owner = isOwner();
 
             $("#admin-customers-body").innerHTML = customers.length
                 ? customers.map(([email, account]) => `
@@ -4523,18 +5077,23 @@ document.addEventListener("DOMContentLoaded", function () {
                         <td>${escapeHTML(account.name)}</td>
                         <td>${escapeHTML(email)}</td>
                         <td>${escapeHTML(account.phone)}</td>
+                        <td>${account.momo
+                            ? escapeHTML(account.momo.network + " " + maskedNumber(account.momo.number))
+                            : "Not added"}</td>
                         <td>${escapeHTML((account.created || "").slice(0, 10))}</td>
                         <td>
-                            <button type="button" class="button secondary-button admin-delete"
-                                data-email="${escapeHTML(email)}">Delete</button>
+                            ${owner ? `<button type="button" class="button secondary-button admin-delete"
+                                data-email="${escapeHTML(email)}">Delete</button>` : ""}
                         </td>
                     </tr>
                 `).join("")
-                : `<tr><td colspan="5">No customers have registered on this device yet.</td></tr>`;
+                : `<tr><td colspan="6">No customers have registered on this device yet.</td></tr>`;
 
             $$(".admin-delete").forEach(button => {
 
                 button.addEventListener("click", function () {
+
+                    if (!isOwner()) return;
 
                     if (!window.confirm("Delete the account " + button.dataset.email + "?")) return;
 
@@ -4566,7 +5125,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 ["ICT equipment", count("ict-equipment")],
                 ["Books", count("books")],
                 ["Customers on this device", Object.keys(readAccounts()).length],
-                ["Items in this cart", cart.reduce((sum, item) => sum + item.quantity, 0)]
+                ["Admins", Object.keys(readAdmins()).length]
             ];
 
             $("#admin-stats").innerHTML = stats.map(([label, value]) => `
@@ -4580,7 +5139,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
         function renderAdminPanel() {
 
+            const admin = currentAdmin();
+
+            const welcome = $("#admin-welcome");
+
+            if (welcome && admin) {
+                welcome.innerHTML =
+                    "You are signed in as <strong>" + escapeHTML(admin.name) + "</strong> (" +
+                    (admin.role === "owner" ? "owner" : escapeHTML(admin.title || "admin")) +
+                    "). Product cards on the Products page now also show cost and profit.";
+            }
+
             renderAdminStats();
+            renderAdminTeam();
             renderAdminCustomers();
             renderAdminProducts();
 
@@ -4769,47 +5340,77 @@ document.addEventListener("DOMContentLoaded", function () {
     ================================================= */
 
     const walletModalOverlay = $("#wallet-modal-overlay");
-    const walletModal = walletModalOverlay
-        ? $(".wallet-modal", walletModalOverlay)
-        : null;
     const walletModalTitle = $("#wallet-modal-title");
     const walletModalSubtitle = $("#wallet-modal-subtitle");
     const walletModalForm = $("#wallet-modal-form");
     const walletModalClose = $("#wallet-modal-close");
     const walletModalSubmit = $("#wallet-modal-submit");
+    const walletModalWarning = $("#wallet-modal-warning");
 
     const walletMethodLabel = $("#wallet-method-label");
     const walletMethodSelect = $("#wallet-method");
     const walletDestinationGroup = $("#wallet-destination-group");
-    const walletDestinationLabel = $("#wallet-destination-label");
-    const walletDestinationInput = $("#wallet-destination");
 
     const walletDepositButton = $("#wallet-deposit-button");
     const walletWithdrawButton = $("#wallet-withdraw-button");
 
     let walletModalAction = "deposit";
 
-    const walletModalCopy = {
+    // Show which Mobile Money number is saved, right on the wallet page.
 
-        deposit: {
-            title: "Deposit Funds",
-            subtitle: "Add money to your TMET wallet using Mobile Money, card or bank transfer.",
-            methodLabel: "Payment Method",
-            submitLabel: "Continue to Payment",
-            showDestination: false,
-            destinationLabel: "Mobile Money Number"
-        },
+    function renderWalletMomo() {
 
-        withdraw: {
-            title: "Withdraw Funds",
-            subtitle: "Send your available wallet balance to your Mobile Money or bank account.",
-            methodLabel: "Withdraw To",
-            submitLabel: "Request Withdrawal",
-            showDestination: true,
-            destinationLabel: "Mobile Money Number or Bank Account"
+        const summary = $("#wallet-momo-summary");
+
+        if (!summary) return;
+
+        const user = currentUser();
+
+        if (!user || !user.momo) {
+
+            summary.innerHTML = 'No Mobile Money saved yet. <a href="account.html?next=wallet.html#mobile-money">Add it once</a> and we will not ask again.';
+            return;
+
         }
 
-    };
+        const hold = withdrawalHoldHours(user);
+
+        summary.textContent = "Mobile Money on file: " + describeMomo(user.momo) + "." +
+            (hold ? " Withdrawals open in about " + hold + " hour" + (hold === 1 ? "" : "s") + "." : "");
+
+    }
+
+    renderWalletMomo();
+
+
+    function walletBlock(action, user) {
+
+        if (!user || !user.momo) {
+
+            return {
+                html: 'Please save your Mobile Money number first. <a href="account.html?next=wallet.html#mobile-money">Add Mobile Money</a>'
+            };
+
+        }
+
+        if (action === "withdraw") {
+
+            const hold = withdrawalHoldHours(user);
+
+            if (hold) {
+
+                return {
+                    text: "For your safety, withdrawals open about " + hold + " hour" + (hold === 1 ? "" : "s") +
+                        " after a Mobile Money number is added or changed."
+                };
+
+            }
+
+        }
+
+        return null;
+
+    }
 
 
     function openWalletModal(action) {
@@ -4818,19 +5419,48 @@ document.addEventListener("DOMContentLoaded", function () {
 
         walletModalAction = action;
 
-        const copy = walletModalCopy[action];
+        const user = currentUser();
+        const withdraw = action === "withdraw";
+        const block = walletBlock(action, user);
 
-        if (walletModalTitle) walletModalTitle.textContent = copy.title;
-        if (walletModalSubtitle) walletModalSubtitle.textContent = copy.subtitle;
-        if (walletMethodLabel) walletMethodLabel.textContent = copy.methodLabel;
-        if (walletModalSubmit) walletModalSubmit.textContent = copy.submitLabel;
-        if (walletDestinationLabel) walletDestinationLabel.textContent = copy.destinationLabel;
+        walletModalTitle.textContent = withdraw ? "Withdraw Funds" : "Deposit Funds";
 
-        if (walletDestinationGroup) {
-            walletDestinationGroup.hidden = !copy.showDestination;
+        walletModalSubtitle.textContent = withdraw
+            ? "Your balance is sent straight to your saved Mobile Money number."
+            : "Add money to your TMET wallet from your saved Mobile Money number, or by card or bank transfer.";
+
+        walletModalSubmit.textContent = withdraw ? "Withdraw to Mobile Money" : "Continue to Payment";
+
+        // Withdrawals go only to the saved Mobile Money number.
+        walletMethodSelect.closest(".form-group").hidden = withdraw;
+        walletDestinationGroup.hidden = true;
+
+        walletModalForm.reset();
+
+        if (user && user.momo && !withdraw) {
+
+            const momoOption = walletMethodSelect.querySelector('option[value="momo"]');
+
+            if (momoOption) momoOption.textContent = "Mobile Money (" + describeMomo(user.momo) + ")";
+
         }
 
-        walletModalForm?.reset();
+        if (block) {
+
+            if (block.html) walletModalWarning.innerHTML = block.html;
+            else walletModalWarning.textContent = block.text;
+
+            walletModalWarning.hidden = false;
+
+        } else {
+
+            walletModalWarning.hidden = true;
+            walletModalWarning.textContent = "";
+
+        }
+
+        // Withdrawals stop here until Mobile Money is saved and the hold is over.
+        walletModalSubmit.disabled = Boolean(withdraw && block);
 
         walletModalOverlay.classList.add("active");
         walletModalOverlay.setAttribute("aria-hidden", "false");
@@ -4897,18 +5527,36 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        const actionLabel = walletModalAction === "withdraw"
-            ? "Withdrawals"
-            : "Deposits";
+        const user = currentUser();
+        const withdraw = walletModalAction === "withdraw";
+        const method = withdraw ? "momo" : walletMethodSelect.value;
 
-        alert(
-            actionLabel +
-            " are not yet connected to a payment provider. " +
-            "No real funds have moved. This form is ready to " +
-            "connect to Mobile Money, card and bank transfer once that is set up."
-        );
+        if (withdraw || method === "momo") {
 
-        closeWalletModal();
+            const block = walletBlock(walletModalAction, user);
+
+            if (block) {
+
+                if (block.html) walletModalWarning.innerHTML = block.html;
+                else walletModalWarning.textContent = block.text;
+
+                walletModalWarning.hidden = false;
+
+                return;
+
+            }
+
+        }
+
+        // No real money moves yet: a payment provider and payout service
+        // must be connected first. The saved number (user.momo.number) is
+        // what the payout / charge request will use.
+
+        walletModalWarning.hidden = false;
+
+        walletModalWarning.textContent = withdraw
+            ? "Your request would go to " + describeMomo(user.momo) + ". Payouts are not connected yet, so no real money has moved."
+            : "Payments are not connected yet, so no real money has moved.";
 
     });
 
