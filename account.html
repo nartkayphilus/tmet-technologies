@@ -147,6 +147,68 @@
             </div>
         </section>
 
+        <!-- MY DETAILS (shown when signed in) -->
+
+        <section class="account-section" id="profile-section" hidden>
+            <div class="container">
+                <div class="account-layout">
+
+                    <div class="account-card">
+                        <span class="eyebrow">MY DETAILS</span>
+                        <h2>Contact Details</h2>
+                        <p>Saved once, so we never have to ask again when you deposit or order.</p>
+                        <form id="profile-form">
+                            <div class="form-group">
+                                <label for="profile-name">Full Name</label>
+                                <input type="text" id="profile-name" maxlength="80" autocomplete="name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="profile-email">Email Address</label>
+                                <input type="email" id="profile-email" disabled>
+                            </div>
+                            <div class="form-group">
+                                <label for="profile-phone">Contact Number</label>
+                                <input type="tel" id="profile-phone" placeholder="e.g. 024 123 4567" autocomplete="tel" required>
+                            </div>
+                            <button type="submit" class="button button-primary">Save Details</button>
+                        </form>
+                    </div>
+
+                    <div class="account-card" id="mobile-money">
+                        <span class="eyebrow">MOBILE MONEY</span>
+                        <h2>Mobile Money for Wallet</h2>
+                        <p id="momo-status" class="wallet-momo-status">No Mobile Money number saved yet.</p>
+                        <p>Withdrawals are sent only to this number. Deposits can use it too.</p>
+                        <form id="momo-form">
+                            <div class="form-group">
+                                <label for="momo-network">Network</label>
+                                <select id="momo-network">
+                                    <option value="MTN Mobile Money">MTN Mobile Money</option>
+                                    <option value="Telecel Cash">Telecel Cash</option>
+                                    <option value="AirtelTigo Money">AirtelTigo Money</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="momo-number">Mobile Money Number</label>
+                                <input type="tel" id="momo-number" placeholder="e.g. 024 123 4567" autocomplete="off" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="momo-name">Name Registered on the Number</label>
+                                <input type="text" id="momo-name" maxlength="80" autocomplete="off" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="momo-password">Your Password (to confirm)</label>
+                                <input type="password" id="momo-password" autocomplete="current-password" required>
+                            </div>
+                            <button type="submit" class="button button-primary">Save Mobile Money</button>
+                            <small>For your protection, after you add or change this number, withdrawals wait 24 hours. This stops a thief who gets into an account from cashing out at once.</small>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
         <!-- CUSTOMER ACCOUNT FEATURES -->
 
         <section class="section-padding">
@@ -320,6 +382,7 @@
                 <a href="checkout.html">Checkout</a>
                 <a href="contact.html">Contact Us</a>
                 <a href="security.html">Safety &amp; Scam Alert</a>
+                <a href="admin.html">Admin Login</a>
 
             </div>
 
