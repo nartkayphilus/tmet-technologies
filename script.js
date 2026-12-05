@@ -66,6 +66,7 @@ if (window.top !== window.self) {
 const AVAILABLE_PHOTOS = new Set([
     // "iphone-17-pro-max",
     // "hp-pavilion-15",
+    "F05B254F-32C1-44AF-9208-F24FB4A6DADA.jpeg",
 ]);
 
 
