@@ -106,8 +106,13 @@
                     <div class="account-card" id="admin-setup-box">
                         <span class="eyebrow">FIRST TIME</span>
                         <h2>Set Up Admin Access</h2>
-                        <p>Create the admin login for this browser. You only do this once.</p>
+                        <p>You are the overall admin (owner). Create your login for this browser. You only do this once. Afterwards you can add more admins from your admin page.</p>
                         <form id="admin-setup-form">
+                            <div class="form-group">
+                                <label for="admin-setup-name">Your Full Name</label>
+                                <input type="text" id="admin-setup-name" placeholder="Owner's full name" autocomplete="name" maxlength="80">
+                            </div>
+
                             <div class="form-group">
                                 <label for="admin-setup-email">Admin Email</label>
                                 <input type="email" id="admin-setup-email" placeholder="Your email address" autocomplete="email" required>
@@ -144,6 +149,23 @@
                         <small>Forgot the admin password? <button type="button" class="link-button" id="admin-reset">Reset admin access on this browser</button></small>
                     </div>
 
+                    <div class="account-card" id="admin-change-box" hidden>
+                        <span class="eyebrow">FIRST SIGN-IN</span>
+                        <h2>Choose Your Own Password</h2>
+                        <p>You signed in with a temporary password. Please choose a new one before continuing.</p>
+                        <form id="admin-change-form">
+                            <div class="form-group">
+                                <label for="admin-new-password">New Password</label>
+                                <input type="password" id="admin-new-password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="admin-new-confirm">Confirm New Password</label>
+                                <input type="password" id="admin-new-confirm" placeholder="Confirm new password" autocomplete="new-password" minlength="8" required>
+                            </div>
+                            <button type="submit" class="button button-primary">Save Password and Continue</button>
+                        </form>
+                    </div>
+
                 </div>
             </div>
         </section>
@@ -152,7 +174,7 @@
             <div class="container">
 
                 <div class="account-session-bar">
-                    <p>You are signed in as <strong>admin</strong>. Product cards on the Products page now also show cost and profit.</p>
+                    <p id="admin-welcome">You are signed in as <strong>admin</strong>.</p>
                     <div>
                         <a href="products.html" class="button button-primary">View Products</a>
                         <button type="button" class="button secondary-button" id="admin-signout">Sign Out</button>
@@ -160,6 +182,45 @@
                 </div>
 
                 <div class="admin-stats" id="admin-stats"></div>
+
+                <div class="admin-block" id="admin-team-block" hidden>
+                    <h2>Admin Team</h2>
+                    <p class="admin-note">
+                        Only you (the owner) can see this. Add a person, and a one-time temporary password is created for them.
+                        They must choose their own password the first time they sign in. Admins you add can sign in on this device only,
+                        because there is no shared database yet.
+                    </p>
+                    <form id="admin-add-form" class="admin-add-form">
+                        <div class="form-group">
+                            <label for="new-admin-name">Full Name</label>
+                            <input type="text" id="new-admin-name" maxlength="80" autocomplete="off" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="new-admin-email">Email Address</label>
+                            <input type="email" id="new-admin-email" autocomplete="off" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="new-admin-phone">Contact Number</label>
+                            <input type="tel" id="new-admin-phone" placeholder="e.g. 024 123 4567" autocomplete="off" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="new-admin-title">Role / Title</label>
+                            <input type="text" id="new-admin-title" maxlength="60" placeholder="e.g. Orders manager">
+                        </div>
+                        <div class="form-group">
+                            <label for="new-admin-notes">Important Details</label>
+                            <textarea id="new-admin-notes" rows="2" maxlength="300" placeholder="Anything useful to remember about this person"></textarea>
+                        </div>
+                        <button type="submit" class="button button-primary">Add Admin</button>
+                    </form>
+                    <div class="admin-temp-box" id="admin-temp-box" role="status" hidden></div>
+                    <div class="admin-table-wrap">
+                        <table class="admin-table">
+                            <thead><tr><th>Name</th><th>Email</th><th>Contact</th><th>Role</th><th>Status</th><th></th></tr></thead>
+                            <tbody id="admin-team-body"></tbody>
+                        </table>
+                    </div>
+                </div>
 
                 <div class="admin-block">
                     <h2>Price List</h2>
@@ -193,7 +254,7 @@
                     </p>
                     <div class="admin-table-wrap">
                         <table class="admin-table">
-                            <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th><th></th></tr></thead>
+                            <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Mobile Money</th><th>Joined</th><th></th></tr></thead>
                             <tbody id="admin-customers-body"></tbody>
                         </table>
                     </div>
@@ -292,6 +353,7 @@
                 <a href="checkout.html">Checkout</a>
                 <a href="contact.html">Contact Us</a>
                 <a href="security.html">Safety &amp; Scam Alert</a>
+                <a href="admin.html">Admin Login</a>
 
             </div>
 
