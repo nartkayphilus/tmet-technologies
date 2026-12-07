@@ -2174,7 +2174,7 @@ const products = (() => {
     function phoneGeneration(brand, model) {
 
         let match = model.match(/^iPhone (\d+)/);
-        if (brand === "Apple" && match) return ordinal(Number(match[1])) + " generation (iPhone " + match[1] + ")";
+        if (brand === "Apple" && match) return "iPhone " + match[1] + " generation";
 
         match = model.match(/^iPhone (\w+)/);
         if (brand === "Apple" && match) return "iPhone " + match[1] + " series";
@@ -2187,10 +2187,6 @@ const products = (() => {
 
         match = model.match(/Galaxy (\w+?)(\d+)/);
         if (match) return "Galaxy " + match[1] + match[2] + " series";
-
-        // Other phones: the number in the model name is their series.
-        match = model.match(/(\d{1,3})/);
-        if (match) return "Series " + match[1] + " (" + model + ")";
 
         return "";
 
