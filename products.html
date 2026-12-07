@@ -143,15 +143,24 @@
                 <!-- SEARCH AND SORT -->
                 <div class="product-tools">
 
-                    <div class="product-search">
+                    <form class="product-search" id="product-search-form" role="search">
 
                         <input
                             type="search"
                             id="product-search-input"
-                            placeholder="Search for a product..."
-                            aria-label="Search products">
+                            placeholder="Type a product, brand or model..."
+                            aria-label="Search products"
+                            autocomplete="off">
 
-                    </div>
+                        <button type="submit" class="button button-primary product-search-submit" id="product-search-submit">
+                            Search
+                        </button>
+
+                        <button type="button" class="product-search-clear" id="product-search-clear" hidden>
+                            Clear
+                        </button>
+
+                    </form>
 
 
                     <div class="product-sort">
@@ -165,6 +174,7 @@
                             <option value="name-desc">Name: Z to A</option>
                             <option value="price-asc">Price: Low to High</option>
                             <option value="price-desc">Price: High to Low</option>
+                            <option value="brand-asc">Brand: A to Z</option>
 
                         </select>
 
