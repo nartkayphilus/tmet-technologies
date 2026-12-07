@@ -2229,36 +2229,19 @@ const products = (() => {
         let match = cpu.match(/Core i\d-(\d{4,5})/);
 
         if (match) {
-            // 4-digit models such as 1335U start with the generation (13).
-            // 5-digit models such as 12450H start with it too (12).
+            // The first digits of the model number give the generation:
+            // 8565U = 8th, 9300H = 9th, 10510U = 10th, 1335U = 13th,
+            // 12450H = 12th. Models starting with 1 use two digits.
             const digits = match[1];
-            const gen = digits.length === 4 ? Number(digits.slice(0, 2)) : Number(digits.slice(0, 2));
+            const gen = digits[0] === "1" ? Number(digits.slice(0, 2)) : Number(digits[0]);
             return ordinal(gen) + " Gen Intel Core";
         }
 
         match = cpu.match(/Core Ultra (\d)/);
         if (match) return "Intel Core Ultra series " + match[1];
 
-        match = cpu.match(/^(Celeron|Pentium) (N\d{4})/);
-        if (match) return "Intel " + match[1] + " " + match[2].slice(0, 1) + "-series";
-
-        match = cpu.match(/^Core (i\d)$/);
-        if (match) return "Intel " + match[1] + " family";
-
-        match = cpu.match(/^Core i\d-N(\d)\d{2}/);
-        if (match) return "Intel Core N-series (N" + match[1] + "00)";
-
-        match = cpu.match(/^Pentium (Silver|Gold) N(\d)/);
-        if (match) return "Intel Pentium " + match[1] + " N-series";
-
-        match = cpu.match(/^Pentium (Silver|Gold)$/);
-        if (match) return "Intel Pentium " + match[1] + " family";
-
         match = cpu.match(/Ryzen AI \d (?:HX )?(\d)\d{2}/);
         if (match) return "AMD Ryzen AI " + match[1] + "00 series";
-
-        match = cpu.match(/^Ryzen (\d)$/);
-        if (match) return "AMD Ryzen " + match[1] + " family";
 
         match = cpu.match(/^Snapdragon X/);
         if (match) return "Qualcomm Snapdragon X series";
