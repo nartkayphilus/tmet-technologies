@@ -2113,6 +2113,24 @@ const products = (() => {
         rows = mergeSpecs(rows, SPEC_OVERRIDES[photo]);
         rows = mergeSpecs(rows, SPEC_OVERRIDES[name]);
 
+        // One short "key feature" line: the first sentence of the description.
+        const firstSentence = String(description || "").split(/(?<=\.)\s/)[0];
+
+        if (firstSentence && !rows.some(row => row[0] === "Key feature")) {
+            rows.push(["Key feature", firstSentence.slice(0, 160)]);
+        }
+
+        // Keep a steady order on every card.
+        const order = ["Brand", "Generation", "Processor", "Graphics", "Memory (RAM)", "Storage",
+            "Screen size", "Operating system", "Battery", "Colour", "Key feature"];
+
+        const rank = label => {
+            const i = order.indexOf(label);
+            return i === -1 ? order.length - 1 : i;
+        };
+
+        rows = rows.filter(row => row[1]).sort((a, b) => rank(a[0]) - rank(b[0]));
+
         catalogue.push({
             id: catalogue.length + 1,
             name,
@@ -2134,6 +2152,22 @@ const products = (() => {
     // Each storage / memory tier costs a little more than the last.
     const TIER = [1, 1.12, 1.3, 1.58];
 
+    // Phone generation from the model name where it is clear.
+    function phoneGeneration(brand, model) {
+
+        let match = model.match(/^iPhone (\d+)/);
+        if (brand === "Apple" && match) return ordinal(Number(match[1])) + " generation (iPhone " + match[1] + ")";
+
+        match = model.match(/Galaxy S(\d+)/);
+        if (match) return "Galaxy S" + match[1] + " series";
+
+        match = model.match(/^Pixel (\d+)/);
+        if (match) return "Pixel " + match[1] + " series";
+
+        return "";
+
+    }
+
     function addPhones(rows) {
 
         rows.forEach(([brand, model, base, tiers, description]) => {
@@ -2148,6 +2182,7 @@ const products = (() => {
                     cost: base * TIER[i],
                     photo: `${brand} ${model}`,
                     specs: [
+                        ["Generation", phoneGeneration(brand, model)],
                         ["Storage", tier],
                         ["Operating system", brand === "Apple" ? "iOS" : "Android"]
                     ]
@@ -2159,6 +2194,40 @@ const products = (() => {
 
     }
 
+    function ordinal(n) {
+        const suffix = (n % 100 >= 11 && n % 100 <= 13) ? "th"
+            : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th");
+        return n + suffix;
+    }
+
+    // Works out the generation from the processor name where it is clear.
+    // Anything it cannot read stays empty and can be added in SPEC_OVERRIDES.
+
+    function cpuGeneration(cpu) {
+
+        let match = cpu.match(/Core i\d-(\d{4,5})/);
+
+        if (match) {
+            // 4-digit models such as 1335U start with the generation (13).
+            // 5-digit models such as 12450H start with it too (12).
+            const digits = match[1];
+            const gen = digits.length === 4 ? Number(digits.slice(0, 2)) : Number(digits.slice(0, 2));
+            return ordinal(gen) + " Gen Intel Core";
+        }
+
+        match = cpu.match(/Core Ultra (\d)/);
+        if (match) return "Intel Core Ultra series " + match[1];
+
+        match = cpu.match(/Ryzen \d (\d)\d{3}/);
+        if (match) return "AMD Ryzen " + match[1] + "000 series";
+
+        match = cpu.match(/^(M\d(?: Pro| Max| Ultra)?)$/);
+        if (match) return "Apple " + match[1] + " chip";
+
+        return "";
+
+    }
+
     // Reads a configuration such as "Core i5 / RTX 3050 / 8GB / 512GB"
     // or "M1 / 8GB / 256GB" and the screen size from the description.
 
@@ -2166,6 +2235,10 @@ const products = (() => {
 
         const parts = spec.split(" / ").map(part => part.trim());
         const rows = [];
+
+        const generation = cpuGeneration(parts[0]);
+
+        if (generation) rows.push(["Generation", generation]);
 
         if (parts.length === 4) {
             rows.push(["Processor", parts[0]]);
