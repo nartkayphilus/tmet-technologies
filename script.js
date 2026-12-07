@@ -91,6 +91,16 @@ if (window.top !== window.self) {
    Battery health (%) only applies to used or refurbished items.
    --------------------------------------------------------- */
 
+// Full descriptions for products whose supplier text was only a short line.
+const DESCRIPTION_OVERRIDES = {
+    "Samsung Sound Tower MX-T50": "A large party speaker with powerful bass, built-in party lights and Bluetooth, so you can play music straight from a phone.",
+    "Garmin Forerunner 165": "A GPS running smartwatch with a bright AMOLED display, training readiness and sleep tracking for runners.",
+    "Garmin Instinct 3": "A rugged GPS smartwatch built for outdoor use, with long battery life, health tracking and a tough, weather-resistant body.",
+    "Garmin Vivosmart 5": "A slim fitness tracker that records heart rate, sleep and daily activity, with a long-lasting battery.",
+    "Fitbit Inspire 3": "A slim fitness tracker that records heart rate, sleep and workouts, with a long battery life and a bright display.",
+    "EcoFlow Trail 300 DC Power Station": "A portable power station for camping and outdoor use, with DC outputs for charging small devices and gear away from the grid.",
+};
+
 const SPEC_OVERRIDES = {
     // "Model name": [["Label", "Value"]],
 };
@@ -2091,7 +2101,9 @@ const products = (() => {
 
     function addProduct({ name, brand, category, description, cost, photo, specs }) {
 
-        if (category === "accessories" || category === "ict-equipment") {
+        if (DESCRIPTION_OVERRIDES[name]) {
+            description = DESCRIPTION_OVERRIDES[name];
+        } else if (category === "accessories" || category === "ict-equipment") {
             description = enrichDescription(name, description);
         }
 
@@ -2108,6 +2120,12 @@ const products = (() => {
 
         if (brand && !rows.some(row => row[0] === "Brand")) {
             rows.unshift(["Brand", brand]);
+        }
+
+        const stated = String(name).match(/(\d+)(?:st|nd|rd|th) Generation/i);
+
+        if (stated && !rows.some(row => row[0] === "Generation")) {
+            rows.push(["Generation", ordinal(Number(stated[1])) + " generation"]);
         }
 
         rows = mergeSpecs(rows, SPEC_OVERRIDES[photo]);
@@ -2158,11 +2176,21 @@ const products = (() => {
         let match = model.match(/^iPhone (\d+)/);
         if (brand === "Apple" && match) return ordinal(Number(match[1])) + " generation (iPhone " + match[1] + ")";
 
+        match = model.match(/^iPhone (\w+)/);
+        if (brand === "Apple" && match) return "iPhone " + match[1] + " series";
+
         match = model.match(/Galaxy S(\d+)/);
         if (match) return "Galaxy S" + match[1] + " series";
 
         match = model.match(/^Pixel (\d+)/);
         if (match) return "Pixel " + match[1] + " series";
+
+        match = model.match(/Galaxy (\w+?)(\d+)/);
+        if (match) return "Galaxy " + match[1] + match[2] + " series";
+
+        // Other phones: the number in the model name is their series.
+        match = model.match(/(\d{1,3})/);
+        if (match) return "Series " + match[1] + " (" + model + ")";
 
         return "";
 
@@ -2217,6 +2245,30 @@ const products = (() => {
 
         match = cpu.match(/Core Ultra (\d)/);
         if (match) return "Intel Core Ultra series " + match[1];
+
+        match = cpu.match(/^(Celeron|Pentium) (N\d{4})/);
+        if (match) return "Intel " + match[1] + " " + match[2].slice(0, 1) + "-series";
+
+        match = cpu.match(/^Core (i\d)$/);
+        if (match) return "Intel " + match[1] + " family";
+
+        match = cpu.match(/^Core i\d-N(\d)\d{2}/);
+        if (match) return "Intel Core N-series (N" + match[1] + "00)";
+
+        match = cpu.match(/^Pentium (Silver|Gold) N(\d)/);
+        if (match) return "Intel Pentium " + match[1] + " N-series";
+
+        match = cpu.match(/^Pentium (Silver|Gold)$/);
+        if (match) return "Intel Pentium " + match[1] + " family";
+
+        match = cpu.match(/Ryzen AI \d (?:HX )?(\d)\d{2}/);
+        if (match) return "AMD Ryzen AI " + match[1] + "00 series";
+
+        match = cpu.match(/^Ryzen (\d)$/);
+        if (match) return "AMD Ryzen " + match[1] + " family";
+
+        match = cpu.match(/^Snapdragon X/);
+        if (match) return "Qualcomm Snapdragon X series";
 
         match = cpu.match(/Ryzen \d (\d)\d{3}/);
         if (match) return "AMD Ryzen " + match[1] + "000 series";
