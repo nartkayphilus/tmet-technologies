@@ -2173,13 +2173,10 @@ const products = (() => {
     // Phone generation from the model name where it is clear.
     function phoneGeneration(brand, model) {
 
-        let match = model.match(/^iPhone (\d+)/);
-        if (brand === "Apple" && match) return "iPhone " + match[1] + " generation";
+        // iPhones show no generation line.
+        if (brand === "Apple") return "";
 
-        match = model.match(/^iPhone (\w+)/);
-        if (brand === "Apple" && match) return "iPhone " + match[1] + " series";
-
-        match = model.match(/Galaxy S(\d+)/);
+        let match = model.match(/Galaxy S(\d+)/);
         if (match) return "Galaxy S" + match[1] + " series";
 
         match = model.match(/^Pixel (\d+)/);
