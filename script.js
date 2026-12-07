@@ -63,6 +63,39 @@ if (window.top !== window.self) {
 
 }
 
+/* ---------------------------------------------------------
+   PRODUCT SPECIFICATIONS: extra details you add yourself.
+   The website already fills in what the product data holds
+   (processor, RAM, storage, screen size, phone storage and
+   so on). Anything else, such as battery, colour or
+   generation, is added here, so nothing is invented.
+
+   Key = the model name (applies to every storage option of
+   that model, e.g. "Apple iPhone 18 Pro Max") OR one exact
+   product name (e.g. "Apple iPhone 18 Pro Max 256GB").
+   Each line is [label, value]. Use the same label to replace
+   a value the website filled in automatically.
+
+   Examples:
+   "Apple iPhone 18 Pro Max": [
+       ["Colour", "Natural Titanium, Black Titanium"],
+       ["Battery", "5,000 mAh"],
+       ["Generation", "2026, 18th generation"],
+   ],
+   "Asus Vivobook 15 X1504": [
+       ["Battery", "42 Wh"],
+       ["Colour", "Silver"],
+   ],
+   Laptop batteries are measured in Wh (watt-hours).
+   Phone batteries are measured in mAh (milliamp-hours).
+   Battery health (%) only applies to used or refurbished items.
+   --------------------------------------------------------- */
+
+const SPEC_OVERRIDES = {
+    // "Model name": [["Label", "Value"]],
+};
+
+
 const AVAILABLE_PHOTOS = new Set([
     // "iphone-17-pro-max",
     // "hp-pavilion-15",
@@ -2039,7 +2072,24 @@ const products = (() => {
 
     }
 
-    function addProduct({ name, brand, category, description, cost, photo }) {
+    function mergeSpecs(base, extra) {
+
+        const rows = [...base];
+
+        (extra || []).forEach(([label, value]) => {
+
+            const index = rows.findIndex(row => row[0] === label);
+
+            if (index >= 0) rows[index] = [label, value];
+            else rows.push([label, value]);
+
+        });
+
+        return rows;
+
+    }
+
+    function addProduct({ name, brand, category, description, cost, photo, specs }) {
 
         if (category === "accessories" || category === "ict-equipment") {
             description = enrichDescription(name, description);
@@ -2054,6 +2104,15 @@ const products = (() => {
 
         const slug = photo ? slugify(photo) : "";
 
+        let rows = (specs || []).filter(row => row[1]);
+
+        if (brand && !rows.some(row => row[0] === "Brand")) {
+            rows.unshift(["Brand", brand]);
+        }
+
+        rows = mergeSpecs(rows, SPEC_OVERRIDES[photo]);
+        rows = mergeSpecs(rows, SPEC_OVERRIDES[name]);
+
         catalogue.push({
             id: catalogue.length + 1,
             name,
@@ -2066,6 +2125,7 @@ const products = (() => {
             image: slug && AVAILABLE_PHOTOS.has(slug)
                 ? `images/products/${slug}.jpg`
                 : "",
+            specs: rows,
             searchText: (name + " " + (brand || "") + " " + category + " " + description).toLowerCase()
         });
 
@@ -2086,12 +2146,49 @@ const products = (() => {
                     category: "phones",
                     description: `${description} This listing: ${tier}.`,
                     cost: base * TIER[i],
-                    photo: `${brand} ${model}`
+                    photo: `${brand} ${model}`,
+                    specs: [
+                        ["Storage", tier],
+                        ["Operating system", brand === "Apple" ? "iOS" : "Android"]
+                    ]
                 });
 
             });
 
         });
+
+    }
+
+    // Reads a configuration such as "Core i5 / RTX 3050 / 8GB / 512GB"
+    // or "M1 / 8GB / 256GB" and the screen size from the description.
+
+    function laptopSpecs(brand, spec, description) {
+
+        const parts = spec.split(" / ").map(part => part.trim());
+        const rows = [];
+
+        if (parts.length === 4) {
+            rows.push(["Processor", parts[0]]);
+            rows.push(["Graphics", parts[1]]);
+        } else {
+            rows.push(["Processor", parts[0]]);
+        }
+
+        rows.push(["Memory (RAM)", parts[parts.length - 2]]);
+        rows.push(["Storage", parts[parts.length - 1]]);
+
+        const screen = description.match(/(\d{1,2}(?:\.\d)?)-inch/);
+
+        if (screen) rows.push(["Screen size", screen[1] + " inches"]);
+
+        const system = description.match(/Windows \d+|ChromeOS|Linux/);
+
+        rows.push([
+            "Operating system",
+            brand === "Apple" ? "macOS" : (system ? system[0] : "Windows")
+        ]);
+
+        return rows;
 
     }
 
@@ -2107,7 +2204,8 @@ const products = (() => {
                     category: "computers",
                     description: `${description} This listing: ${spec}.`,
                     cost: base + extra,
-                    photo: `${brand} ${model}`
+                    photo: `${brand} ${model}`,
+                    specs: laptopSpecs(brand, spec, description)
                 });
 
             });
@@ -2120,7 +2218,7 @@ const products = (() => {
 
         rows.forEach(([brand, name, cost, description]) => {
 
-            addProduct({ name, brand, category, description, cost, photo: name });
+            addProduct({ name, brand, category, description, cost, photo: name, specs: [] });
 
         });
 
@@ -2135,7 +2233,7 @@ const products = (() => {
     addItems("ict-equipment", ICT_ITEMS);
 
     BOOK_ITEMS.forEach(([name, cost, description]) => {
-        addProduct({ name, brand: "", category: "books", description, cost, photo: name });
+        addProduct({ name, brand: "", category: "books", description, cost, photo: name, specs: [] });
     });
 
     return catalogue;
@@ -2151,6 +2249,21 @@ document.addEventListener("error", function (event) {
     const image = event.target;
 
     if (!image || image.tagName !== "IMG") return;
+
+    if (image.classList.contains("gallery-extra")) {
+
+        const slide = image.closest(".gallery-slide");
+        const gallery = image.closest("[data-gallery]");
+
+        if (slide) slide.remove();
+
+        if (gallery) {
+            gallery.dispatchEvent(new Event("gallery-update", { bubbles: true }));
+        }
+
+        return;
+
+    }
 
     if (!image.classList.contains("product-image")) return;
 
@@ -2999,23 +3112,60 @@ document.addEventListener("DOMContentLoaded", function () {
             const category = escapeHTML(product.category);
             const id = escapeHTML(product.id);
 
-            const image = true
-                ? `
-                    <img
-                        class="product-image"
-                        src="${escapeHTML(product.image || placeholderImage(product))}"
-                        alt="${name}"
-                        data-product-id="${id}"
-                        width="600"
-                        height="450"
-                        loading="lazy"
-                        decoding="async">
-                  `
-                : `
-                    <div class="product-image" role="img" aria-label="${name}">
-                        ${name}
+            // Main picture plus up to three extra pictures (name-2.jpg,
+            // name-3.jpg, name-4.jpg) when those files exist.
+
+            const extras = product.image && product.photo && AVAILABLE_PHOTOS.has(product.photo)
+                ? [2, 3, 4].map(n => `images/products/${product.photo}-${n}.jpg`)
+                : [];
+
+            const slideCount = 1 + extras.length;
+
+            const image = `
+                <div class="product-gallery" data-gallery>
+                    <div class="gallery-track">
+                        <div class="gallery-slide">
+                            <img
+                                class="product-image"
+                                src="${escapeHTML(product.image || placeholderImage(product))}"
+                                alt="${name}"
+                                data-product-id="${id}"
+                                width="600"
+                                height="450"
+                                loading="lazy"
+                                decoding="async">
+                        </div>
+                        ${extras.map((src, i) => `
+                            <div class="gallery-slide">
+                                <img
+                                    class="gallery-extra"
+                                    src="${escapeHTML(src)}"
+                                    alt="${name}, picture ${i + 2}"
+                                    width="600"
+                                    height="450"
+                                    loading="lazy"
+                                    decoding="async">
+                            </div>
+                        `).join("")}
                     </div>
-                  `;
+                    ${slideCount > 1 ? `
+                        <button type="button" class="gallery-nav gallery-prev" data-gallery-dir="-1" aria-label="Previous picture">‹</button>
+                        <button type="button" class="gallery-nav gallery-next" data-gallery-dir="1" aria-label="Next picture">›</button>
+                        <span class="gallery-count">1 / ${slideCount}</span>
+                    ` : ""}
+                </div>
+            `;
+
+            const specRows = (product.specs || []).map(([label, value]) => `
+                <div>
+                    <dt>${escapeHTML(label)}</dt>
+                    <dd>${escapeHTML(value)}</dd>
+                </div>
+            `).join("");
+
+            const specs = specRows
+                ? `<dl class="product-specs">${specRows}</dl>`
+                : "";
 
             return `
 
@@ -3036,6 +3186,8 @@ document.addEventListener("DOMContentLoaded", function () {
                         <p class="product-description">
                             ${description}
                         </p>
+
+                        ${specs}
 
                         <div class="product-price">
                             ${formatMoney(product.price)}
@@ -3158,6 +3310,71 @@ document.addEventListener("DOMContentLoaded", function () {
         renderProducts();
 
     });
+
+
+    /* ---- Picture galleries on product cards (swipe, arrows, counter) ---- */
+
+    function updateGallery(gallery) {
+
+        const track = gallery.querySelector(".gallery-track");
+        const count = gallery.querySelector(".gallery-count");
+        const prev = gallery.querySelector(".gallery-prev");
+        const next = gallery.querySelector(".gallery-next");
+
+        if (!track) return;
+
+        const total = track.children.length;
+        const width = track.clientWidth || 1;
+        const index = Math.min(total - 1, Math.max(0, Math.round(track.scrollLeft / width)));
+
+        if (count) count.textContent = (index + 1) + " / " + total;
+        if (prev) prev.disabled = index === 0;
+        if (next) next.disabled = index >= total - 1;
+
+        gallery.classList.toggle("single", total <= 1);
+
+    }
+
+    if (productGrid) {
+
+        productGrid.addEventListener("click", function (event) {
+
+            const button = event.target.closest("[data-gallery-dir]");
+
+            if (!button) return;
+
+            const gallery = button.closest("[data-gallery]");
+            const track = gallery && gallery.querySelector(".gallery-track");
+
+            if (!track) return;
+
+            track.scrollBy({
+                left: Number(button.dataset.galleryDir) * track.clientWidth,
+                behavior: "smooth"
+            });
+
+        });
+
+        productGrid.addEventListener("gallery-update", function (event) {
+
+            const gallery = event.target.closest && event.target.closest("[data-gallery]");
+
+            if (gallery) updateGallery(gallery);
+
+        });
+
+        // Scroll events do not bubble, so listen in the capture phase.
+        productGrid.addEventListener("scroll", function (event) {
+
+            if (!event.target.classList || !event.target.classList.contains("gallery-track")) return;
+
+            const gallery = event.target.closest("[data-gallery]");
+
+            if (gallery) updateGallery(gallery);
+
+        }, true);
+
+    }
 
 
     filterButtons.forEach(button => {
