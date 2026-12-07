@@ -2795,7 +2795,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
-        $("#product-search-input").focus();
+        const input = $("#product-search-input");
+
+        input.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(function () { input.focus(); }, 250);
 
     });
 
@@ -2890,22 +2893,27 @@ document.addEventListener("DOMContentLoaded", function () {
 
         // Sort products.
 
-        if (sortMethod === "price-low") {
+        if (sortMethod === "name-asc") {
 
-            filteredProducts.sort(
-                (a, b) => a.price - b.price
-            );
+            filteredProducts.sort((a, b) => a.name.localeCompare(b.name));
 
-        } else if (sortMethod === "price-high") {
+        } else if (sortMethod === "name-desc") {
 
-            filteredProducts.sort(
-                (a, b) => b.price - a.price
-            );
+            filteredProducts.sort((a, b) => b.name.localeCompare(a.name));
 
-        } else if (sortMethod === "name") {
+        } else if (sortMethod === "price-asc") {
 
-            filteredProducts.sort(
-                (a, b) => a.name.localeCompare(b.name)
+            filteredProducts.sort((a, b) => a.price - b.price);
+
+        } else if (sortMethod === "price-desc") {
+
+            filteredProducts.sort((a, b) => b.price - a.price);
+
+        } else if (sortMethod === "brand-asc") {
+
+            filteredProducts.sort((a, b) =>
+                (a.brand || "").localeCompare(b.brand || "") ||
+                a.name.localeCompare(b.name)
             );
 
         }
@@ -2917,7 +2925,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 filteredProducts.length +
                 (filteredProducts.length === 1
                     ? " product found"
-                    : " products found");
+                    : " products found") +
+                (searchTerm ? ' for "' + searchTerm + '"' : "");
 
         }
 
@@ -3090,6 +3099,8 @@ document.addEventListener("DOMContentLoaded", function () {
         searchTerm = "";
         sortMethod = "default";
 
+        updateSearchClear();
+
         if (searchInput) searchInput.value = "";
 
         if (sortSelect) sortSelect.value = "default";
@@ -3101,11 +3112,39 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-    searchInput?.addEventListener("input", function () {
+    const searchForm = $("#product-search-form");
+    const searchClear = $("#product-search-clear");
 
-        searchTerm = searchInput.value.trim().toLowerCase();
+    function updateSearchClear() {
+        if (searchClear) searchClear.hidden = !searchTerm;
+    }
+
+    // Search runs when the person presses the Search button (or Enter).
+
+    searchForm?.addEventListener("submit", function (event) {
+
+        event.preventDefault();
+
+        searchTerm = searchInput.value.trim().toLowerCase().slice(0, 100);
+
+        updateSearchClear();
+
+        visibleCount = PRODUCTS_PER_PAGE;
 
         renderProducts();
+
+        productGrid?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+    });
+
+    searchClear?.addEventListener("click", function () {
+
+        searchTerm = "";
+        searchInput.value = "";
+        updateSearchClear();
+        visibleCount = PRODUCTS_PER_PAGE;
+        renderProducts();
+        searchInput.focus();
 
     });
 
@@ -3113,6 +3152,8 @@ document.addEventListener("DOMContentLoaded", function () {
     sortSelect?.addEventListener("change", function () {
 
         sortMethod = sortSelect.value;
+
+        visibleCount = PRODUCTS_PER_PAGE;
 
         renderProducts();
 
@@ -3127,6 +3168,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 button.dataset.category ||
                 button.dataset.filter ||
                 "all";
+
+            visibleCount = PRODUCTS_PER_PAGE;
 
             updateFilterButtons();
 
